@@ -1,4 +1,4 @@
-const CACHE = 'coc-tool-web-20261116-tolw51';
+const CACHE = 'coc-tool-web-20261121-tov8tk';
 const CORE_FILES = [
     "./",
     "./index.html",
@@ -31,6 +31,7 @@ const CORE_FILES = [
     "./js/overview-detail.js",
     "./js/overview-share.js",
     "./js/overview.js",
+    "./js/pokedex-art.js",
     "./js/pokedex.js",
     "./js/progress-meta-cn.js",
     "./js/progress-meta-intl.js",

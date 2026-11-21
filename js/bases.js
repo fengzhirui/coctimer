@@ -39,7 +39,7 @@
         state.upParsedLink = link;
         var n = parseTh(link);
         if (!n) return;
-        var max = state.upTags.indexOf('夜世界') >= 0 ? 10 : 18;
+        var max = state.upTags.indexOf('夜世界') >= 0 ? 10 : 19;
         if (n > max) return; // 越界（如夜世界卡片配主世界大本链接）则不自动填，保留用户手选
         state.upTags = state.upTags.filter(function (x) { return !/^\d+本$/.test(x); }).concat([n + '本']);
         renderUpTags();
@@ -106,22 +106,33 @@
             btn.innerHTML = heartSvg(on) + (cnt ? cnt.outerHTML : '');
         });
     }
-    // 一键打开：App 桥最稳（系统分发 app links 直达游戏）；网页版安卓拼 intent，其余新窗口
-    // 国服注意：link.clashofclans.com 的 assetlinks 只登记了国际服包，https /cn 链接会被系统
-    // 分发给国际服；国服客户端注册的是 clashofclans://（腾讯包名），所以国服必须走显式包名 intent。
-    function openLayout(link) {
+    // 一键打开：区服由标签决定（不能看 URL——国际服分享链接本身也带 /cn 段），
+    // 桥内部按区服显式指定包名：国际服官方 https app link / 国服 clashofclans:// 深链。
+    // 网页版安卓拼同款 intent；非安卓/无桥回退官方链接。
+    function openLayout(link, cn) {
         if (!link) return;
-        var isCn = link.indexOf('https://link.clashofclans.com/cn') === 0;
-        if (window.AndroidApp && AndroidApp.openGameLayout && isCn) {
+        cn = cn === true;
+        if (window.AndroidApp && AndroidApp.openGameLayoutOn) {
+            if (AndroidApp.openGameLayoutOn(link, cn ? 'cn' : 'intl')) return;
+        }
+        // 旧版 App 桥只有国服单参版本：仅国服调用；国际服交回浏览器分发
+        if (cn && window.AndroidApp && AndroidApp.openGameLayout) {
             if (AndroidApp.openGameLayout(link)) return;
         }
         if (window.AndroidApp && AndroidApp.openInBrowser) { AndroidApp.openInBrowser(link); return; }
         if (/android/i.test(navigator.userAgent) && link.indexOf('https://link.clashofclans.com') === 0) {
-            var q = link.indexOf('?') >= 0 ? link.split('?')[1] : link.substring(link.indexOf('action='));
-            if (q) {
-                location.href = 'intent://open_layout?' + q + '#Intent;scheme=clashofclans;package='
-                    + (isCn ? 'com.tencent.tmgp.supercell.clashofclans' : 'com.supercell.clashofclans') + ';end;';
-                return;
+            if (cn) {
+                var q = link.indexOf('?') >= 0 ? link.split('?')[1] : link.substring(link.indexOf('action='));
+                if (q) {
+                    location.href = 'intent://open_layout?' + q + '#Intent;scheme=clashofclans;package=com.tencent.tmgp.supercell.clashofclans;end;';
+                    return;
+                }
+            } else {
+                var rest = link.replace(/^https:\/\/link\.clashofclans\.com/, '');
+                if (rest) {
+                    location.href = 'intent://link.clashofclans.com' + rest + '#Intent;scheme=https;package=com.supercell.clashofclans;end;';
+                    return;
+                }
             }
         }
         window.open(link, '_blank');
@@ -130,9 +141,9 @@
       var TAG_GROUPS = [
         // 区服已独立为上传弹窗的必选步骤（bc-up-server），不再出现在标签组
         { name: '世界', items: ['主世界', '夜世界'], single: true },
-        // 大本范围随「世界」联动：主世界 4-18，夜世界 4-10
+        // 大本范围随「世界」联动：主世界 4-19，夜世界 4-10
         { name: '大本', single: true, dynamic: function (selected) {
-          var max = selected.indexOf('夜世界') >= 0 ? 10 : 18;
+          var max = selected.indexOf('夜世界') >= 0 ? 10 : 19;
           var arr = [];
           for (var i = 4; i <= max; i++) arr.push(i + '本');
           return arr;
@@ -345,7 +356,7 @@
     }
     function tagsHtml(tags, extra) { return orderTags(tags).map(tagHtml).join('') + (extra || ''); }
     // 从阵型链接解析大本等级：国际服分享链接 id=TH16%3A…（URL 编码冒号）；国服阵型码 TH16:…
-    // 解析不出或超范围（<4 / >18）返回 0
+    // 解析不出或超范围（<4 / >19）返回 0
     function parseTh(link) {
         var l = String(link || '').trim();
         if (!l) return 0;
@@ -358,7 +369,7 @@
         }
         if (!m) return 0;
         var n = parseInt(m[1], 10);
-        return n >= 4 && n <= 18 ? n : 0;
+        return n >= 4 && n <= 19 ? n : 0;
     }
     // 相对时间：当天=今天 / 1天前 / 2天前…
     function relTime(ts) {
@@ -370,7 +381,7 @@
     }
     // 卡片操作按钮：两服都是「一键打开」白底 + 复制键（国际服「复制链接」紫底 / 国服「复制阵型码」蓝底）
     function cardActions(l, idx) {
-        var open = '<button class="bc-btn white" data-open="' + esc(openUrlOf(l)) + '" data-idx="' + idx + '">一键打开</button>';
+        var open = '<button class="bc-btn white" data-open="' + esc(openUrlOf(l)) + '" data-cn="' + (isCn(l) ? '1' : '0') + '" data-idx="' + idx + '">一键打开</button>';
         if (isCn(l)) return open + '<button class="bc-btn solid" data-copy="' + esc(l.link) + '" data-idx="' + idx + '">复制阵型码</button>';
         return open + '<button class="bc-btn solid" data-copy="' + esc(l.link) + '" data-idx="' + idx + '">复制链接</button>';
     }
@@ -598,7 +609,7 @@
             b.onclick = function () {
                 var idx = +b.getAttribute('data-idx');
                 var l = (list || [])[idx];
-                if (b.hasAttribute('data-open')) openLayout(b.getAttribute('data-open'));
+                if (b.hasAttribute('data-open')) openLayout(b.getAttribute('data-open'), b.getAttribute('data-cn') === '1');
                 else copyLink(b.getAttribute('data-copy'));
                 if (l) bumpStat(l.id, 'download');
             };
@@ -620,7 +631,7 @@
     }
     function renderFilters() {
         // 世界切到夜世界时，大本范围收窄到 4-10，越界已选大本自动清空
-        var max = state.filter.world === '夜世界' ? 10 : 18;
+        var max = state.filter.world === '夜世界' ? 10 : 19;
         if (state.filter.th) { var m = state.filter.th.match(/^(\d+)本$/); if (!m || parseInt(m[1], 10) > max) state.filter.th = ''; }
         var worlds = ['全部', '主世界', '夜世界'];
         var ths = ['全部'];
@@ -705,6 +716,7 @@
         var cn = isCn(l), lbOpen = $('bc-lb-open'), lbCopy = $('bc-lb-copy');
         lbOpen.style.display = '';
         lbOpen.setAttribute('data-open', openUrlOf(l));
+        lbOpen.setAttribute('data-cn', cn ? '1' : '0');
         lbOpen.classList.toggle('cn-open', cn);
         lbCopy.textContent = cn ? '复制阵型码' : '复制链接';
         lbCopy.classList.toggle('ghost', !cn);
@@ -947,7 +959,10 @@
         $('bc-up-tags').innerHTML = TAG_GROUPS.map(function (g) {
             // 用途分两个大类：大类标题与标签跟在各自大类后面（标题都不可点）
             if (g.subgroups) return label(g.name) + g.subgroups.map(function (s) { return label(s.name, true) + s.items.map(btn).join(''); }).join('');
-            return label(g.name) + groupItems(g, state.upTags).map(btn).join('');
+            var items = groupItems(g, state.upTags).map(btn).join('');
+            // 大本可选 4-19 本：横向单行 + 左右滑动，不再整排铺开（2026-11-22 用户口径）
+            if (g.name === '大本') return label(g.name) + '<span class="bc-tagrow">' + items + '</span>';
+            return label(g.name) + items;
         }).join('');
         $('bc-up-tags').querySelectorAll('[data-ut]').forEach(function (el) {
             el.onclick = function () {
@@ -959,7 +974,7 @@
                 }
                 state.upTags = state.upTags.indexOf(t) >= 0 ? state.upTags.filter(function (x) { return x !== t; }) : state.upTags.concat([t]);
                 // 世界切到夜世界时，超出 4-10 范围的大本标签自动移除
-                var max = state.upTags.indexOf('夜世界') >= 0 ? 10 : 18;
+                var max = state.upTags.indexOf('夜世界') >= 0 ? 10 : 19;
                 state.upTags = state.upTags.filter(function (x) { var m = x.match(/^(\d+)本$/); return !m || parseInt(m[1], 10) <= max; });
                 renderUpTags();
                 revalidateLinkHint(); // 切换区服标签后重新校验已填链接
@@ -1254,7 +1269,7 @@
         });
         $('bc-lb-close').onclick = closeLightbox;
         $('bc-lightbox').addEventListener('click', function (e) { if (e.target === $('bc-lightbox')) closeLightbox(); });
-        $('bc-lb-open').onclick = function () { openLayout($('bc-lb-open').getAttribute('data-open')); bumpStat($('bc-lightbox').getAttribute('data-id'), 'download'); };
+        $('bc-lb-open').onclick = function () { openLayout($('bc-lb-open').getAttribute('data-open'), $('bc-lb-open').getAttribute('data-cn') === '1'); bumpStat($('bc-lightbox').getAttribute('data-id'), 'download'); };
         $('bc-lb-copy').onclick = function () { copyLink($('bc-lb-copy').getAttribute('data-copy')); bumpStat($('bc-lightbox').getAttribute('data-id'), 'download'); };
         // 大图缩放：双击切换 1x/2x、滚轮（网页版）、双指捏合（移动）、缩放后单指/鼠标拖动平移
         var lbw = $('bc-lb-imgwrap');

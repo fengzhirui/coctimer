@@ -101,8 +101,50 @@ html.dark #pokedex-detail-page {
     margin-bottom: 14px;
 }
 #pokedex-detail-page .sec-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-sub); }
+/* 展图区：基本属性卡 / 等级属性卡左侧固定 1/4（图片走云端，未收录时留虚线方框占位）。
+   宽度口径 = 展图 1/4（含 12px 内边距作分隔）+ 属性区 3/4；属性网格自身两列各占剩余的一半。 */
+#pokedex-detail-page .sec-body { display: flex; align-items: stretch; }
+#pokedex-detail-page .sec-art {
+    flex: 0 0 25%;
+    max-width: 25%;
+    padding-right: 12px;
+    align-self: stretch;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#pokedex-detail-page .sec-body > .grid { flex: 1 1 0; min-width: 0; }
+/* 法术基本属性大多只有一行：允许展图把卡片撑到两行高（图标才有存在感），属性行上下居中 */
+#pokedex-detail-page .sec-body.art-min-2rows { min-height: 66px; }
+#pokedex-detail-page .sec-body.art-min-2rows > .grid { align-content: center; }
+/* 装备（包内图标）：图片按展图区高度撑满、左右居中；不追求占满宽度（列宽仍 1/4） */
+#pokedex-detail-page .sec-art.art-icon .pdx-art-img { height: 100%; width: auto; max-width: 100%; max-height: none; }
+/* 图片与占位绝对定位：不参与行高计算，卡片高度只由属性网格决定（图片不能把卡片撑高） */
+#pokedex-detail-page .pdx-art-img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 12px); max-height: 100%; object-fit: contain; display: block; }
+/* 充能等级角标：满级图 + 中下位置 N 个闪电（充能1=1、充能2=2，与升级卡片同款） */
+#pokedex-detail-page .pdx-art-sc {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 1px;
+    line-height: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+#pokedex-detail-page .pdx-art-sc img { width: 14px; height: 14px; display: block; }
+#pokedex-detail-page .pdx-art-ph {
+    position: absolute;
+    inset: 0 12px 0 0;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background: var(--td-inset-bg);
+    opacity: .55;
+}
 #pokedex-detail-page .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
-#pokedex-detail-page .grid .item { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+#pokedex-detail-page .grid .item { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; min-width: 0; }
 #pokedex-detail-page .grid .item .k { color: var(--text-sub); flex-shrink: 0; }
 #pokedex-detail-page .grid .item .v { font-weight: 500; text-align: right; }
 /* 基本属性项：图标 + 两行文字（标签小字/数值大字加粗），图标高度与右侧两行文字等高 */
@@ -112,7 +154,7 @@ html.dark #pokedex-detail-page {
 /* 累计升级时间/花费（账号等级→滑块目标等级的区间总和，蓝色） */
 #pokedex-detail-page .basic-text .cum { color: var(--accent); font-weight: 600; margin-left: 8px; white-space: nowrap; }
 #pokedex-detail-page .grid .basic-item .basic-text .k { font-size: 8px; }
-#pokedex-detail-page .grid .basic-item .basic-text .v { font-size: 14px; font-weight: 700; text-align: left; }
+#pokedex-detail-page .grid .basic-item .basic-text .v { font-size: 14px; font-weight: 700; text-align: left; line-height: 19px; }
 /* 等级区间：上行两组「− 等级输入框 ＋」（左起点 / 右终点，不写文字标签），下行双滑块 */
 #pokedex-detail-page .lv-ends { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 #pokedex-detail-page .lv-end { display: flex; align-items: center; gap: 4px; }

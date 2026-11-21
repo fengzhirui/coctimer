@@ -421,6 +421,16 @@
 }
 .bc-tagopt.active { background-color: #7c3aed; background-image: var(--td-sel-on-img); border-color: #7c3aed; color: #ffffff; box-shadow: 0 2px 8px rgba(124, 58, 237, .35); }
 .dark .bc-tagopt.active { border-color: #a78bfa; }
+/* 上传弹窗「大本」标签行：4-19 本横向单行、左右滑动（不再整排铺开） */
+#bc-up-tags .bc-tagrow {
+    display: flex; gap: 6px; width: 100%; box-sizing: border-box;
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 6px;
+}
+#bc-up-tags .bc-tagrow::-webkit-scrollbar { display: none; }
+#bc-up-tags .bc-tagrow .bc-tagopt { flex: 0 0 auto; }
 /* 上传弹窗登录提示行（bases.js：未登录提醒 + 去登录入口） */
 .bc-loginhint {
     display: none; align-items: center; justify-content: space-between; gap: 10px;
@@ -555,6 +565,12 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+}
+/* 软键盘弹出时底栏已隐藏（body.kb-open，见 app.css）：把原留给底栏的 64px 与弹窗最大高度上限一起还给弹窗，
+   并让弹窗贴住键盘顶部（底对齐），提交/取消始终可见（2026-11-22 用户口径） */
+@media (max-width: 640px) {
+    body.kb-open #bc-upload-modal { padding-bottom: 12px; align-items: flex-end; }
+    body.kb-open #bc-upload-modal .bc-up-card { max-height: calc(100vh - 24px); }
 }
 #bc-upload-modal .bc-up-head { flex-shrink: 0; padding: 1rem 1rem 0.5rem; }
 #bc-upload-modal .bc-up-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 1rem; }

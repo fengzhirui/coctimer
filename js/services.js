@@ -466,8 +466,6 @@
                             msg = accountName + '\n铸币已完成';   // 铸币坊手动卡片：两行、完成时刻不提前
                         } else if (item.supercharge !== undefined) {
                             msg = accountName + '\n' + qPrefix + name + ' 充能·等级' + (item.supercharge + 1) + '完成';
-                        } else if (calc.isMultiStageWeapon(item)) {
-                            msg = accountName + '\n' + qPrefix + name + ' 武器·等级' + (item.weapon + 1) + '完成';
                         } else if (item.gear_up === 0) {
                             msg = accountName + '\n' + qPrefix + name + ' 改装完成';
                         } else {
@@ -524,6 +522,19 @@
         // 联赛提醒
         if (settings.notifyLeague !== false) {
             pushLeagueNotifications(now, schedule);
+        }
+        // 睡眠时间不通知（2026-11-22，与小程序同口径）：按**实际触发时刻的钟点**过滤全部通知类型
+        // （升级/助手/钟楼/胜利之星/部落战/联赛统一生效）；nightMode + sleepNoNotify 都开才生效。
+        // 只跳过、不顺延——被跳过的那次不再补发。
+        if (settings.nightMode && settings.sleepNoNotify) {
+            for (var si = schedule.length - 1; si >= 0; si--) {
+                var en = schedule[si];
+                if (!calc.shouldSkipSleepNotify(en.timestamp)) continue;
+                var enMsg = en.message || '';
+                var enNl = enMsg.indexOf('\n');
+                notificationMonitor.log('skip', '睡眠时段不通知：' + (enNl > 0 ? enMsg.slice(enNl + 1) : enMsg), { account: enNl > 0 ? enMsg.slice(0, enNl) : '' });
+                schedule.splice(si, 1);
+            }
         }
         // 调度摘要行（总是记录，便于确认每次调度发生；条目级详情由会话级去重控制）
         notificationMonitor.log('调度', '重建调度: ' + accountOrder.length + '个账号 ' + schedule.length + '条', { summarize: true });

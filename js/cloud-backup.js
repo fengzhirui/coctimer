@@ -28,6 +28,7 @@
     var refreshCloudAutoBackupUiRef = null;
     var openCloudLoginRef = null;         // init() 内赋值（打开云端登录弹窗，供阵型中心「去登录」调用）
     var deleteCloudAccountRef = null;     // init() 内赋值（删号后单账号删除同步）
+    var deleteCloudClanRef = null;        // init() 内赋值（删部落后单字段删除同步）
     var pushAccountServerRef = null;      // init() 内赋值（选服后回传云端补齐 _server）
 
     function showToast(message, duration) { CocTool.ui.showToast(message, duration); }
@@ -911,6 +912,20 @@
             }
         }
 
+        /** 删部落后只改云端 clans（不拉整包/不传整包） */
+        async function deleteCloudClan(tag) {
+            try {
+                const cloud = CocTool.cloudSync;
+                const result = await cloud.removeClanCloud(tag, cloud.syncedRevision());
+                if (result && result.conflict) {
+                    notificationMonitor.log('云端', '部落删除同步冲突：云端已有更新', { noMerge: true });
+                }
+                return result;
+            } catch (err) {
+                return null;
+            }
+        }
+
         /** 选服后回传云端补齐 _server */
         async function pushAccountServer(tag, server) {
             try {
@@ -1024,6 +1039,7 @@
         updateCloudAutoBackupUi();
         autoCloudBackupRef = autoCloudBackup;
         deleteCloudAccountRef = deleteCloudAccount;
+        deleteCloudClanRef = deleteCloudClan;
         pushAccountServerRef = pushAccountServer;
         refreshCloudAutoBackupUiRef = updateCloudAutoBackupUi;
 
@@ -1300,6 +1316,7 @@
         maybeWebdavAutoRestore: function () { return maybeWebdavAutoRestoreRef ? maybeWebdavAutoRestoreRef() : Promise.resolve(); },
         autoCloudBackup: function (tag) { return autoCloudBackupRef ? autoCloudBackupRef(tag) : Promise.resolve(); },
         deleteCloudAccount: function (tag) { return deleteCloudAccountRef ? deleteCloudAccountRef(tag) : Promise.resolve(null); },
+        deleteCloudClan: function (tag) { return deleteCloudClanRef ? deleteCloudClanRef(tag) : Promise.resolve(null); },
         pushAccountServer: function (tag, server) { return pushAccountServerRef ? pushAccountServerRef(tag, server) : Promise.resolve(null); },
         maybeAutoRestore: function () { return maybeAutoRestoreRef ? maybeAutoRestoreRef() : Promise.resolve(); },
         refreshCloudAutoBackupUi: function () { if (refreshCloudAutoBackupUiRef) refreshCloudAutoBackupUiRef(); },

@@ -657,6 +657,11 @@
         clanCards = clanCards.filter(function(c) { return isChinaClan(c) || c.tag !== tag; });
         saveToStorage();
         updateUI();
+        // 国际服部落：删云端 clans 单字段（未登录/无云端静默，失败不影响本地删除）
+        try {
+            var cb = CocTool.features && CocTool.features.cloudBackup;
+            if (cb && cb.deleteCloudClan) cb.deleteCloudClan(tag);
+        } catch (e) {}
     }
 
     // ====== 渲染 ======

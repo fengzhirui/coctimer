@@ -633,9 +633,7 @@
                     iconSrc = iconUrls ? iconUrls[0] : null;
                 }
                 var sc = item.supercharge;
-                var wp = item.weapon;
                 var isSC = sc !== undefined;
-                var isWp = calc.isMultiStageWeapon(item);
                 var isGear = item.gear_up === 0;
                 var scOverlay = '';
                 if (isSC) {
@@ -649,10 +647,9 @@
                     ? '<img src="' + iconSrc + '" width="36" height="36" class="w-9 h-9 object-contain rounded-lg" data-cachekey="' + cacheKey + '" data-fallback="' + (iconUrls ? iconUrls.slice(1).join(',') : '') + '" alt=""><i class="fa ' + icon + ' text-primary" style="display:none;font-size:20px;"></i>' + scOverlay
                     : '<i class="fa ' + icon + ' text-primary" style="font-size:20px;"></i>';
                 var iconHtml = '<div class="w-9 h-9 flex items-center justify-center flex-shrink-0" style="margin-right:10px;position:relative;overflow:visible;">' + iconInner + '</div>';
-                var catLine = isSC ? '充能' : isWp ? '武器' : isGear ? '改装中' : originCat;
+                var catLine = isSC ? '充能' : isGear ? '改装中' : originCat;
                 var lvLine;
                 if (isSC) lvLine = sc + '→' + (sc + 1);
-                else if (isWp) lvLine = wp + '→' + (wp + 1);
                 else if (isGear) lvLine = '';
                 else lvLine = item.lvl + ' → ' + (item.lvl + 1);
                 const noteMap = CocTool.features.upgradeNotes.loadNotes();
@@ -663,7 +660,7 @@
                     h3Inner += '<span class="ml-1 inline-block rounded-full bg-yellow-100 text-yellow-800 font-semibold align-middle" style="font-size:10px;line-height:16px;padding:0 5px;vertical-align:2px;">排队' + (queueOrder[item.uniqueId] || '') + '</span>';
                 }
                 if (note) {
-                    const lvShort = item.isMint ? '' : (isGear ? '' : (isSC ? sc + '→' + (sc + 1) : isWp ? wp + '→' + (wp + 1) : item.lvl + '→' + (item.lvl + 1)));
+                    const lvShort = item.isMint ? '' : (isGear ? '' : (isSC ? sc + '→' + (sc + 1) : item.lvl + '→' + (item.lvl + 1)));
                     if (lvShort) h3Inner += '<span class="card-lv"> ' + lvShort + '</span>';
                 }
                 const subLine = note
@@ -1054,16 +1051,22 @@
         document.getElementById('dismiss-modal').classList.remove('hidden');
     }
 
-    // 联动：勾「升级进度」需「红点」「名称颜色」「通知」都已勾；取消前三项任一 → 「升级进度」自动取消
+    // 联动（2026-11-22 用户口径）：勾「升级进度」→ 自动勾上「红点」「名称颜色」「通知」；
+    // 取消前三项任一 → 「升级进度」自动取消。升级进度不再要求先勾前三项（可直接点）。
+    function onDismissProgressChange() {
+        const progressCb = document.getElementById('dismiss-opt-progress');
+        if (!progressCb || !progressCb.checked) return;
+        ['dot', 'color', 'notify'].forEach(k => {
+            const cb = document.getElementById('dismiss-opt-' + k);
+            if (cb) cb.checked = true;
+        });
+    }
     function syncDismissProgressEnabled() {
         const el = id => document.getElementById(id);
         const dotCb = el('dismiss-opt-dot'), colorCb = el('dismiss-opt-color'), notifyCb = el('dismiss-opt-notify'), progressCb = el('dismiss-opt-progress');
-        const row = el('dismiss-opt-progress-row');
         if (!dotCb || !colorCb || !notifyCb || !progressCb) return;
-        const unlocked = dotCb.checked && colorCb.checked && notifyCb.checked;
-        if (!unlocked) progressCb.checked = false;
-        progressCb.disabled = !unlocked;
-        if (row) row.classList.toggle('dismiss-opt-locked', !unlocked);
+        if (!(dotCb.checked && colorCb.checked && notifyCb.checked)) progressCb.checked = false;
+        progressCb.disabled = false;
     }
 
     function closeDismissModal() {
@@ -1211,6 +1214,7 @@
         document.getElementById('dismiss-opt-dot')?.addEventListener('change', syncDismissProgressEnabled);
         document.getElementById('dismiss-opt-color')?.addEventListener('change', syncDismissProgressEnabled);
         document.getElementById('dismiss-opt-notify')?.addEventListener('change', syncDismissProgressEnabled);
+        document.getElementById('dismiss-opt-progress')?.addEventListener('change', onDismissProgressChange);
         document.getElementById('dismiss-apply-btn')?.addEventListener('click', () => applyDismissModal(state.currentAccount ? [state.currentAccount] : []));
         document.getElementById('dismiss-apply-range-btn')?.addEventListener('click', applyDismissRange);
         document.getElementById('dismiss-cancel-btn')?.addEventListener('click', closeDismissModal);

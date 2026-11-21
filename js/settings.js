@@ -103,6 +103,7 @@
     const sleepCloseBtn = document.getElementById('sleep-close-btn');
     const sleepCancelBtn = document.getElementById('sleep-cancel-btn');
     const sleepEnableBtn = document.getElementById('sleep-enable-btn');
+    const sleepNoNotifyToggle = document.getElementById('sleep-no-notify-toggle');
     const darkModeToggle = document.getElementById('dark-mode-toggle');
     const darkModeAutoBtn = document.getElementById('dark-mode-auto-btn');
     function applySettings() {
@@ -372,6 +373,13 @@
 
         // ===== 更新日志（静态数据，倒序=最新在上；条目为数组时表示上一条目的子项） =====
         const UPDATE_LOG = [
+            ['1.6.1', '26.11.22', [
+                '图鉴新增展示图和等级图',
+                '图鉴数据大规模补齐校正',
+                '剩余时间计算方式优化',
+                '设置：新增「睡眠时间不通知」',
+                '屏蔽功能，阵型中心等多处细节优化'
+            ]],
             ['1.6.0', '26.11.17', [
                 '补充19本新等级与新内容（守卫神殿 / 小队训练营 / 尖刺塔 / 烟花炮手塔 / 12 小队 / 英勇法术）的名称映射与图片'
             ]],
@@ -813,9 +821,17 @@
             if (settings.darkModeAuto) checkAutoDarkMode();
         });
 
+        // 睡眠时段/开关变更后立刻重推通知调度（睡眠过滤即时生效/恢复）
+        function rescheduleNotifications() {
+            try {
+                const svc = CocTool.features && CocTool.features.services;
+                if (svc && svc.pushSchedule && window.AndroidApp) svc.pushSchedule();
+            } catch (e) {}
+        }
         sleepTimeBtn.addEventListener('click', () => {
             if (!settings.nightMode) {
                 sleepModal.classList.remove('hidden');
+                if (sleepNoNotifyToggle) sleepNoNotifyToggle.checked = settings.sleepNoNotify === true;
                 // 弹窗显示后才能正确计算元素位置
                 requestAnimationFrame(() => {
                     const [sh, sm] = settings.sleepStart.split(':');
@@ -831,6 +847,8 @@
                 applySettings();
                 if (state.currentAccount) refreshCurrentAccountDisplay();
                 rebuildAllTabs();
+                // 关掉睡眠时段 = 不再过滤通知，立刻重推调度让被跳过的通知恢复
+                rescheduleNotifications();
             }
         });
         sleepCloseBtn.addEventListener('click', () => { sleepModal.classList.add('hidden'); });
@@ -839,12 +857,15 @@
             const vals = getSleepPickerValues();
             settings.sleepStart = vals.startHour + ':' + vals.startMinute;
             settings.sleepEnd = vals.endHour + ':' + vals.endMinute;
+            settings.sleepNoNotify = sleepNoNotifyToggle ? sleepNoNotifyToggle.checked === true : false;
             settings.nightMode = true;
             saveSettings();
             applySettings();
             sleepModal.classList.add('hidden');
             if (state.currentAccount) refreshCurrentAccountDisplay();
             rebuildAllTabs();
+            // 开关即时生效：重推调度，睡眠时段内的通知立刻从闹钟列表移除
+            rescheduleNotifications();
         });
         sleepModal.addEventListener('click', (e) => { if (e.target === sleepModal) sleepModal.classList.add('hidden'); });
 

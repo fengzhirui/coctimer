@@ -4,20 +4,20 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/img/pwa-192x192.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/pwa-64x64.png">
-<script src="shim.js?v=coc-tool-web-20261116-tolw51"></script>
+<script src="shim.js?v=coc-tool-web-20261121-tov8tk"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.0, touch-action: manipulation">
     <title>部落小工具</title>
-    <script src="css/tailwind.min.js?v=coc-tool-web-20261116-tolw51"></script>
-    <link href="css/tokens.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
-    <link href="css/icons.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
-    <link href="css/app.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
-    <link href="css/help.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
-    <link href="css/more.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
-    <link href="css/clan.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
-    <link href="css/overview.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
-<link href="css/pokedex.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
-<link href="css/meta-stats.css?v=coc-tool-web-20261116-tolw51" rel="stylesheet">
+    <script src="css/tailwind.min.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <link href="css/tokens.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+    <link href="css/icons.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+    <link href="css/app.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+    <link href="css/help.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+    <link href="css/more.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+    <link href="css/clan.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+    <link href="css/overview.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+<link href="css/pokedex.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+<link href="css/meta-stats.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -366,6 +366,16 @@
                             <div class="picker-column" data-field="end-minute"><div class="picker-scroll"></div></div>
                         </div>
                     </div>
+                </div>
+                <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                    <div class="pr-3">
+                        <span class="text-sm text-gray-700">睡眠时间不通知</span>
+                        <p class="text-xs text-gray-400 mt-0.5">睡眠时段内完成的升级与提醒不再推送</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="sleep-no-notify-toggle" class="sr-only peer">
+                        <div class="w-9 h-5 bg-gray-300 rounded-full peer peer-checked:bg-primary after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                    </label>
                 </div>
                 <div class="flex justify-center space-x-3 mt-2">
                     <button id="sleep-cancel-btn" class="modal-cancel-link inline">取消</button>
@@ -1245,9 +1255,8 @@
                     <label class="dismiss-opt text-gray-700">
                         <input type="checkbox" id="dismiss-opt-notify"><span>通知</span>
                     </label>
-                    <label class="dismiss-opt dismiss-opt-stack text-gray-700" id="dismiss-opt-progress-row">
-                        <span class="dismiss-opt-main"><input type="checkbox" id="dismiss-opt-progress"><span>升级进度</span></span>
-                        <span class="dismiss-opt-hint text-gray-400">需先勾选前三项</span>
+                    <label class="dismiss-opt text-gray-700">
+                        <input type="checkbox" id="dismiss-opt-progress"><span>升级进度</span>
                     </label>
                 </div>
                 <div class="flex flex-col space-y-2">
@@ -1766,7 +1775,10 @@
             </div>
         <div class="sec">
             <div class="sec-title">基本属性</div>
-            <div class="grid" id="pokedex-basic"></div>
+            <div class="sec-body">
+                <div class="sec-art" id="pokedex-basic-art"></div>
+                <div class="grid" id="pokedex-basic"></div>
+            </div>
             </div>
         <div class="sec" id="pokedex-apt-sec" style="display:none;">
             <div class="sec-title">解锁数量</div>
@@ -1781,7 +1793,8 @@
         <div class="sec">
             <div class="sec-title" id="pokedex-lv-title">等级属性（起点 1 → 终点 1）</div>
             <!-- 等级区间：上行两个步进器（左起点 / 右终点），下行双滑块（两个原生 range 叠放，
-                 只能拖圆点；终端点在上一层，两点重合时抓到的是终点——与"拖滑块看终点"的老习惯一致） -->
+                 只能拖圆点；终端点在上一层，两点重合时抓到的是终点——与"拖滑块看终点"的老习惯一致）
+                 进度条占满整行；展图在进度条之下，只与等级属性网格同行 -->
             <div class="lv-ends">
                 <div class="lv-end">
                     <button class="lv-step" id="pokedex-lv-start-minus" title="起点-1">−</button>
@@ -1799,7 +1812,10 @@
                 <input type="range" id="pokedex-slider-start" min="1" max="1" value="1" aria-label="起点等级">
                 <input type="range" id="pokedex-slider-end" min="1" max="1" value="1" aria-label="终点等级">
             </div>
-            <div class="grid" id="pokedex-level"></div>
+            <div class="sec-body">
+                <div class="sec-art" id="pokedex-level-art"></div>
+                <div class="grid" id="pokedex-level"></div>
+            </div>
             </div>
         <div class="sec">
             <div class="sec-title">等级属性表格</div>
@@ -1904,39 +1920,40 @@
     <!-- 设置项说明气泡（复用 phase-tooltip 视觉，.help-tooltip 允许换行限宽） -->
     <div id="help-tooltip" class="phase-tooltip help-tooltip hidden"></div>
 
-    <script src="js/vendor/Sortable.min.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/core.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/help-texts.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/cloud-sync.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/cloud-backup.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/security-upgrade.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/names.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/skin-names.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/home-skin-names.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/calc.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/progress.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/upgrade-notes.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/sim.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/queue.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/accounts.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/settings.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/services.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/war-view.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/clan.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/clan-league.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script src="js/warlog.js?v=coc-tool-web-20261116-tolw51"></script>
-        <script src="js/war-stats.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script defer src="js/progress-meta-intl.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script defer src="js/progress-meta-cn.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script defer src="js/svg-icons.js?v=coc-tool-web-20261116-tolw51"></script>
-    <script defer src="js/duration-search.js?v=coc-tool-web-20261116-tolw51"></script>
-<script defer src="js/overview.js?v=coc-tool-web-20261116-tolw51"></script>
-<script defer src="js/overview-detail.js?v=coc-tool-web-20261116-tolw51"></script>
-<script defer src="js/overview-share.js?v=coc-tool-web-20261116-tolw51"></script>
-<script defer src="js/pokedex.js?v=coc-tool-web-20261116-tolw51"></script>
-<script defer src="js/skins.js?v=coc-tool-web-20261116-tolw51"></script>
-<script defer src="js/meta-stats.js?v=coc-tool-web-20261116-tolw51"></script>
-<script defer src="js/bases.js?v=coc-tool-web-20261116-tolw51"></script>
-<script defer src="js/app.js?v=coc-tool-web-20261116-tolw51"></script>
+    <script src="js/vendor/Sortable.min.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/core.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/help-texts.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/cloud-sync.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/cloud-backup.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/security-upgrade.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/names.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/skin-names.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/home-skin-names.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/calc.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/progress.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/upgrade-notes.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/sim.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/queue.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/accounts.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/settings.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/services.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/war-view.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/clan.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/clan-league.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/warlog.js?v=coc-tool-web-20261121-tov8tk"></script>
+        <script src="js/war-stats.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script defer src="js/progress-meta-intl.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script defer src="js/progress-meta-cn.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script defer src="js/svg-icons.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script defer src="js/duration-search.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/overview.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/overview-detail.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/overview-share.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/pokedex-art.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/pokedex.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/skins.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/meta-stats.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/bases.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script defer src="js/app.js?v=coc-tool-web-20261121-tov8tk"></script>
 </body>
 </html>

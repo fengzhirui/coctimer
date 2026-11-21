@@ -1074,10 +1074,6 @@
         return `${d.getMonth() + 1}/${d.getDate()} ${timeStr}`;
     }
 
-    function isMultiStageWeapon(item) {
-        return item && item.data === 1000001 && item.lvl === 17 && item.weapon !== undefined && item.weapon < 5;
-    }
-
     function getItemIconUrl(item) {
         if (item.isMint) return ['img/icons/mint.webp'];
         const { data, lvl, category, parentData, parentTargetLevel } = item;
@@ -1087,7 +1083,7 @@
             const base = `img/icons/buildings/${CocTool.names.canonicalId(parentData)}`;
             return [`${base}_${parentTargetLevel}.webp`, `${base}.webp`, 'img/icons/20260627.webp'];
         }
-        const targetLvl = (item.supercharge !== undefined || isMultiStageWeapon(item) || item.gear_up === 0) ? lvl : lvl + 1;
+        const targetLvl = (item.supercharge !== undefined || item.gear_up === 0) ? lvl : lvl + 1;
         let base;
         if (category === 'buildings' || category === 'traps' || category === 'guardians') {
             base = `img/icons/buildings/${iconId}`;
@@ -1423,6 +1419,20 @@
         return completionTs >= range.start && completionTs <= range.end;
     }
 
+    // 「睡眠时间不通知」（2026-11-22，与小程序 F-20260920-13 同口径）：按钟点判、不管哪一天——
+    // 通知触发时刻的"时分"落在 [sleepStart, sleepEnd) 内即算睡眠时段；跨零点按"或"，end 开区间（起床时刻算醒来）。
+    // 只有 nightMode（睡眠时段存在）+ sleepNoNotify（用户勾了）同时开着才生效。
+    function shouldSkipSleepNotify(ts) {
+        if (!settings.nightMode || !settings.sleepNoNotify) return false;
+        if (!ts) return false;
+        const d = new Date(ts * 1000);
+        const mins = d.getHours() * 60 + d.getMinutes();
+        const toMin = str => { const [h, m] = String(str || '').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+        const start = toMin(settings.sleepStart), end = toMin(settings.sleepEnd);
+        if (start === end) return false;   // 零长度窗口 = 没有睡眠时段
+        return start < end ? (mins >= start && mins < end) : (mins >= start || mins < end);
+    }
+
     function hasSleepHighlight(data) {
         if (!settings.nightMode || !data) return false;
         const now = Math.floor(Date.now() / 1000);
@@ -1578,10 +1588,10 @@
         hasIdleAccount,
         getCategoryCompletedCounts,
         getSummaryIconUrl,
-        isMultiStageWeapon,
         isCnAccount,
         getSleepRange,
         isInSleepRange,
+        shouldSkipSleepNotify,
         hasSleepHighlight,
         invalidateSleepRange,
         leaguePhaseInfo,

@@ -49,7 +49,7 @@
     // 防御进度计入的建筑（精制台及精工形态 1000097/103000011-13 不计入）
     var DEFENSE_PROGRESS_IDS = ['1000008','1000009','1000011','1000012','1000013','1000015','1000019','1000021','1000027','1000028','1000031','1000032','1000067','1000072','1000077','1000079','1000084','1000085','1000086','1000089','1000102','1000107','1000108'];
     // 建筑最大可建造数量（availablePerTownHall 最大 count，前端硬编码；精工建筑按 1 处理）
-    var BUILDING_CAPS = { '1000008': 7, '1000009': 9, '1000011': 6, '1000012': 4, '1000013': 4, '1000015': 5, '1000019': 5, '1000021': 4, '1000027': 3, '1000028': 2, '1000031': 1, '1000032': 2, '1000067': 2, '1000072': 2, '1000077': 1, '1000079': 1, '1000084': 3, '1000085': 3, '1000086': 1, '1000089': 2, '1000097': 1, '1000102': 2, '1000105': 1, '1000106': 1, '1000107': 2, '1000108': 2, '1000000': 4, '1000001': 1, '1000002': 7, '1000003': 4, '1000004': 7, '1000005': 4, '1000006': 1, '1000007': 1, '1000014': 1, '1000020': 1, '1000023': 3, '1000024': 1, '1000026': 1, '1000029': 1, '1000059': 1, '1000064': 1, '1000068': 1, '1000070': 1, '1000071': 1, '1000093': 1, '93000000': 1, '93000001': 1, '93000002': 1 };
+    var BUILDING_CAPS = { '1000008': 7, '1000009': 9, '1000011': 6, '1000012': 5, '1000013': 4, '1000015': 5, '1000019': 5, '1000021': 4, '1000027': 3, '1000028': 2, '1000031': 1, '1000032': 2, '1000067': 2, '1000072': 2, '1000077': 1, '1000079': 1, '1000084': 3, '1000085': 3, '1000086': 1, '1000089': 2, '1000097': 1, '1000102': 2, '1000105': 1, '1000106': 1, '1000107': 2, '1000108': 2, '1000000': 4, '1000001': 1, '1000002': 7, '1000003': 4, '1000004': 7, '1000005': 4, '1000006': 1, '1000007': 1, '1000014': 1, '1000020': 1, '1000023': 3, '1000024': 1, '1000026': 1, '1000029': 1, '1000059': 1, '1000064': 1, '1000068': 1, '1000070': 1, '1000071': 1, '1000093': 1, '93000000': 1, '93000001': 1, '93000002': 1 };
     // 夜世界建筑最大可建造数量（availablePerBuilderHall 最大 count）
     var BB_BUILDING_CAPS = { '1000041': 3, '1000043': 3, '1000044': 3, '1000045': 1, '1000048': 3, '1000050': 5, '1000051': 1, '1000052': 1, '1000054': 1, '1000055': 2, '1000056': 1, '1000057': 1, '1000063': 1, '1000078': 1, '1000081': 1, '1000035': 3, '1000036': 2, '1000037': 3, '1000038': 2, '1000058': 1, '1000065': 1, '1000040': 1, '1000042': 6, '1000046': 1, '1000049': 2, '1000053': 1, '1000080': 1, '1000082': 1, '1000034': 1, '1000039': 1, '1000047': 1 };
     // 合成折算：加农炮（弹箭×2+复合×1）、箭塔（多人×2+复合×1）、法师塔（超级法师塔×2）；合成建筑每座扣减对应名额（至少留 1 个图鉴入口）
@@ -63,8 +63,8 @@
     var GUARDIANS = ['107000000','107000001','107000008'];
     // 资源建筑（用户顺序：大本/城堡/黑油罐/黑油井/圣水采集器/圣水瓶/金矿/储金罐）
     var RESOURCE_BUILDINGS = ['1000001','1000014','1000024','1000023','1000002','1000003','1000004','1000005'];
-    // 军队建筑（用户顺序：兵营/训练营/暗黑训练营/法术工厂/暗黑法术工厂/工坊/实验室/战宠小屋/铁匠铺/英雄殿堂）
-    var ARMY_BUILDINGS = ['1000000','1000006','1000026','1000020','1000029','1000059','1000007','1000068','1000070','1000071','1000105','1000106'];
+    // 军队建筑（用户顺序：四兵营 → 小队训练营 → 训练营/暗黑训练营/法术工厂/暗黑法术工厂/工坊/实验室/战宠小屋/铁匠铺；英雄殿堂 → 守卫神殿）
+    var ARMY_BUILDINGS = ['1000000','1000106','1000006','1000026','1000020','1000029','1000059','1000007','1000068','1000070','1000071','1000105'];
     // 其他建筑（小博木屋/帮手小屋；三个助手暂不显示）
     var OTHER_BUILDINGS = ['1000064','1000093'];
     var WALL_IDS = ['1000010'];
@@ -94,7 +94,7 @@
         '1000108': [['1000009', 1], ['1000067', 1]]
     };
     // 陷阱最大可建造数量（availablePerTownHall 最大 count）
-    var TRAP_CAPS = { '12000000': 8, '12000001': 9, '12000002': 8, '12000005': 8, '12000006': 9, '12000008': 4, '12000016': 1, '12000020': 1 };
+    var TRAP_CAPS = { '12000000': 8, '12000001': 10, '12000002': 8, '12000005': 8, '12000006': 9, '12000008': 4, '12000016': 1, '12000020': 1 };
     // 夜世界陷阱最大可建造数量（availablePerBuilderHall 最大 count）
     var BB_TRAP_CAPS = { '12000010': 6, '12000011': 5, '12000013': 6, '12000014': 4 };
     // 弹窗子分组配置：progress 键 → 标题 + 子组列表（名称 + ID 数组 + meta 键 + cap 表）
@@ -465,7 +465,7 @@
                     var workers = 0;
                     try { workers = (CocTool.calc.getCategoryDenominators(data)[pgKey.charAt(0) === 'b' ? 'buildings2' : 'buildings']) || 0; } catch (e) {}
                     sum += pgCell('工人数量', workers) +
-                        pgCell('预估剩余时间', formatRemainTime(pp.totalTm, pp.curTm, workers));
+                        pgCell('最快全满时间', formatWorkerRemain(pp, workers));
                 }
                 infoHtml = '<div class="ov-pg-summary">' + sum + '</div>';
             }
@@ -503,19 +503,25 @@
         });
     }
 
-    // 防御建筑合并组合：组合内建筑连续排列在同一行（防空+迫击炮 / X连弩+地狱塔 / 空气炮+炸弹塔+投石炮+法术塔 / 多人+弹跳+复合 / 天鹰+火焰喷射器+超级法师塔+擎天巨柱+复仇塔）
-    // 加农炮+箭塔+法师塔 单独一组（合成后各自仅剩 1 个图标，合成一行放防御区最前）
-    // 末行（2026-09-19 用户口径）：「火焰喷射器 火焰喷射器 超级法师塔 超级法师塔」这一行扩成
-    // 「天鹰火炮 火焰喷射器 火焰喷射器 超级法师塔 超级法师塔 擎天巨柱 复仇塔」（按 ids 顺序渲染，
-    // 各建筑按自己 cap 出图标数）；余下的 **精制台 1000097 + 它的三个形态** 自然独占最后的 max=1 网格一行。
-    var DEFENSE_MERGED_ROWS = [
-        ['1000012', '1000013'],
-        ['1000021', '1000027'],
-        ['1000028', '1000032', '1000067', '1000072'],
+    // 防御建筑行序（用户 2026-11-21 口径，按行渲染；每行内各建筑按 cap 出图标数）
+    // 第一行 加农炮/箭塔/法师塔；第二行 防空火箭+空气炮；第三行 迫击炮+地狱塔；第四行 工人小屋+炸弹塔；
+    // 第五行 X连弩+法术塔+投石炮；第六行 特斯拉电磁塔+超级法师塔；第七行 多人箭塔+弹跳加农炮+复合机械塔；
+    // 第八行 天鹰火炮+火焰喷射器+擎天巨柱+反击塔+烟花炮手塔；第九行 尖刺塔+精制台+三个精工形态（按服取一组）。
+    var DEFENSE_ROWS = [
+        ['1000008', '1000009', '1000011'],
+        ['1000012', '1000028'],
+        ['1000013', '1000027'],
+        ['1000015', '1000032'],
+        ['1000021', '1000072', '1000067'],
+        ['1000019', '1000102'],
         ['1000084', '1000085', '1000079'],
-        ['1000031', '1000089', '1000102', '1000077', '1000086']
+        ['1000031', '1000089', '1000077', '1000086', '1000108'],
+        ['1000107', '1000097']
     ];
-    var DEFENSE_FIRST_ROW = ['1000008', '1000009', '1000011'];
+    var DEFENSE_FORM_IDS = {
+        cn: ['152000011', '152000012', '152000013'],
+        intl: ['103000011', '103000012', '103000013']
+    };
 
     // max=1 建筑的单个图标（天鹰被大本吸收的特例也在这里）：合并行与最后的 max=1 网格**共用同一支**，
     // 所以「图标外观」只有一处口径——天鹰这类 max=1 建筑在合并行里的样子与它原来在网格里完全一致。
@@ -723,35 +729,12 @@
         defLabel.className = 'ov-sub-label';
         defLabel.textContent = '防御建筑';
         body.appendChild(defLabel);
-        var mergedIds = {};
-        for (var mg = 0; mg < DEFENSE_MERGED_ROWS.length; mg++) {
-            for (var mi = 0; mi < DEFENSE_MERGED_ROWS[mg].length; mi++) mergedIds[DEFENSE_MERGED_ROWS[mg][mi]] = true;
+        // 按 DEFENSE_ROWS 逐行渲染（最后一行追加本服三个精工形态；max=1 建筑由 appendMergedRow 走统一外观）
+        for (var dr = 0; dr < DEFENSE_ROWS.length; dr++) {
+            var rowIds = DEFENSE_ROWS[dr].slice();
+            if (dr === DEFENSE_ROWS.length - 1) rowIds = rowIds.concat(DEFENSE_FORM_IDS[server] || []);
+            appendMergedRow(body, rowIds, m.defense, uMap, lvlList, 'buildings', BUILDING_CAPS, countMap);
         }
-        for (var mf = 0; mf < DEFENSE_FIRST_ROW.length; mf++) mergedIds[DEFENSE_FIRST_ROW[mf]] = true;
-        var max1Grid = document.createElement('div');
-        max1Grid.className = 'ov-icon-grid';
-        // 第一行：加农炮+箭塔+法师塔（合成折算后各剩 1 个左右图标）
-        appendMergedRow(body, DEFENSE_FIRST_ROW, m.defense, uMap, lvlList, 'buildings', BUILDING_CAPS, countMap);
-        for (var d = 0; d < DEFENSE_BUILDINGS.length; d++) {
-            var did = DEFENSE_BUILDINGS[d];
-            if (mergedIds[did]) continue;   // 组合建筑由合并行渲染
-            // 精工形态按服去重：国服 152 开头、国际服 103 开头，只渲染本服组
-            if (did[0] === '1' && did[1] === '5') { if (server !== 'cn') continue; }
-            if (did[0] === '1' && did[1] === '0' && did[2] === '3') { if (server === 'cn') continue; }
-            var dcap = BUILDING_CAPS[did] || 1;
-            if (dcap > 1) {
-                appendDefenseRow(body, did, m.defense, uMap, lvlList, countMap, 'buildings');
-            } else {
-                // max=1（精制台与它的三个形态；天鹰/擎天巨柱/复仇塔已并入合并行）
-                appendMax1Icon(max1Grid, did, m.defense, uMap, countMap, 'buildings');
-            }
-        }
-        // 合并组合行（按用户顺序）
-        for (var mr = 0; mr < DEFENSE_MERGED_ROWS.length; mr++) {
-            appendMergedRow(body, DEFENSE_MERGED_ROWS[mr], m.defense, uMap, lvlList, 'buildings', BUILDING_CAPS, countMap);
-        }
-        // max=1 建筑网格放在防御建筑最后（无额外顶部间距，行本身带 margin-bottom）
-        if (max1Grid.childNodes.length) body.appendChild(max1Grid);
         // 陷阱（按等级折叠，同城墙模式：每个等级一个图标 + ×该等级数量）
         appendTrapGroup(body, '陷阱', TRAPS, m.defense, lvlList, 'buildings');
 
@@ -982,7 +965,8 @@
     // 返回 { curLv, totalLv, curTm, totalTm } 原始值供合并；thLv 大本等级用于天鹰被吸收判定
     function calcInstances(ids, caps, meta, lvlList, mergeWeight, thLv, mode) {
         var curLv = 0, totalLv = 0, curTm = 0, totalTm = 0;
-        if (!meta) return { curLv: curLv, totalLv: totalLv, curTm: curTm, totalTm: totalTm };
+        var openCount = 0, maxRemain = 0;
+        if (!meta) return { curLv: curLv, totalLv: totalLv, curTm: curTm, totalTm: totalTm, openCount: openCount, maxRemain: maxRemain };
         var isTh = mode === 'th';
         for (var i = 0; i < ids.length; i++) {
             var id = ids[i];
@@ -1037,6 +1021,13 @@
                 curLv += lvls.length;
                 if (cum && cum.length) {
                     curTm += cum[Math.min(lvls.length, cum.length - 1)] || 0;
+                    // 未建实例 = 未满级个体，单件剩余 = 该实例自身的建造时间
+                    for (var ik = lvls.length; ik < cap; ik++) {
+                        var ik1 = Math.min(ik + 1, cum.length - 1);
+                        var ik0 = Math.min(ik, cum.length - 1);
+                        var istep = (cum[ik1] || 0) - (cum[ik0] || 0);
+                        if (istep > 0) { openCount++; if (istep > maxRemain) maxRemain = istep; }
+                    }
                 }
                 continue;
             }
@@ -1046,16 +1037,21 @@
                 if (cum) {
                     // cum[lv] = 升到 lv 级前的累计；当前级完成后 = cum[lv+1]（满级 = per，与分母一致）
                     var idx = uLv + 1 < cum.length ? uLv + 1 : cum.length - 1;
-                    curTm += (cum[idx] || 0) + tmAdd;
+                    var done = cum[idx] || 0;
+                    curTm += done + tmAdd;
+                    // 单件剩余（2026-11-22）：合成折算 tmAdd 在 per 与 done 两侧同额，直接抵消
+                    var rem = per - done;
+                    if (rem > 0) { openCount++; if (rem > maxRemain) maxRemain = rem; }
                 }
             }
         }
-        return { curLv: curLv, totalLv: totalLv, curTm: curTm, totalTm: totalTm };
+        return { curLv: curLv, totalLv: totalLv, curTm: curTm, totalTm: totalTm, openCount: openCount, maxRemain: maxRemain };
     }
 
     // 分类进度 = BAR_GROUPS 子分组行的合并（顶部进度条与弹窗明细共用同一份配置与同一核心计算）
     function calcCategoryProgress(cfg, lvlList, m, server, thLv, mode) {
         var curLv = 0, totalLv = 0, curTm = 0, totalTm = 0;
+        var openCount = 0, maxRemain = 0;
         for (var g = 0; cfg.groups && g < cfg.groups.length; g++) {
             var grp = cfg.groups[g];
             var r = calcInstances(serverIds(grp[1], server), grp[3], m && m[grp[2]], lvlList, MERGE_WEIGHT, thLv, mode);
@@ -1063,18 +1059,23 @@
             totalLv += r.totalLv;
             curTm += r.curTm;
             totalTm += r.totalTm;
+            openCount += r.openCount || 0;
+            if ((r.maxRemain || 0) > maxRemain) maxRemain = r.maxRemain;
         }
         return {
             level: totalLv > 0 ? Math.min(curLv / totalLv * 100, 100) : 0,
             time: totalTm > 0 ? Math.min(curTm / totalTm * 100, 100) : null,
             curTm: curTm,
-            totalTm: totalTm
+            totalTm: totalTm,
+            openCount: openCount,
+            maxRemain: maxRemain
         };
     }
 
     function calcSingleProgress(userMap, meta, mode, thLv) {
-        if (!meta) return { level: 0, time: null, curTm: 0, totalTm: 0 };
+        if (!meta) return { level: 0, time: null, curTm: 0, totalTm: 0, openCount: 0, maxRemain: 0 };
         var curLv = 0, totalLv = 0, curTm = 0, totalTm = 0;
+        var openCount = 0, maxRemain = 0;
         var isTh = mode === 'th';
         var keys = Object.keys(meta.levels);
         for (var i = 0; i < keys.length; i++) {
@@ -1091,18 +1092,23 @@
             if (meta.times && meta.times[id]) {
                 var cum = meta.times[id];
                 // 分子 = 当前级完成后 cum[uLv+1]、分母 = 满级 cum[maxLv+1]（与座数口径同规约）
-                curTm += cum.length ? (cum[uLv + 1 < cum.length ? uLv + 1 : cum.length - 1] || 0) : 0;
-                totalTm += maxLv > 0 ? (cum[maxLv + 1 < cum.length ? maxLv + 1 : cum.length - 1] || 0) : 0;
+                var done = cum.length ? (cum[uLv + 1 < cum.length ? uLv + 1 : cum.length - 1] || 0) : 0;
+                var per = maxLv > 0 ? (cum[maxLv + 1 < cum.length ? maxLv + 1 : cum.length - 1] || 0) : 0;
+                curTm += done;
+                totalTm += per;
+                var rem = per - done;
+                if (rem > 0) { openCount++; if (rem > maxRemain) maxRemain = rem; }
             }
         }
         var lvPct = totalLv > 0 ? Math.min(curLv / totalLv * 100, 100) : 0;
         var tmPct = totalTm > 0 ? Math.min(curTm / totalTm * 100, 100) : null;
-        return { level: lvPct, time: tmPct, curTm: curTm, totalTm: totalTm };
+        return { level: lvPct, time: tmPct, curTm: curTm, totalTm: totalTm, openCount: openCount, maxRemain: maxRemain };
     }
 
     // 单座口径多分类合并（科技/英雄等每 id 一座的实体用）
     function combineSingle(userMap, metas, mode, thLv) {
         var curLv = 0, totalLv = 0, curTm = 0, totalTm = 0;
+        var openCount = 0, maxRemain = 0;
         var isTh = mode === 'th';
         for (var i = 0; i < metas.length; i++) {
             var m = metas[i];
@@ -1121,8 +1127,12 @@
                 if (m.times && m.times[id]) {
                     var cum = m.times[id];
                     // 分子 = 当前级完成后 cum[uLv+1]、分母 = 满级 cum[maxLv+1]（与座数口径同规约）
-                    curTm += cum.length ? (cum[uLv + 1 < cum.length ? uLv + 1 : cum.length - 1] || 0) : 0;
-                    totalTm += maxLv > 0 ? (cum[maxLv + 1 < cum.length ? maxLv + 1 : cum.length - 1] || 0) : 0;
+                    var done = cum.length ? (cum[uLv + 1 < cum.length ? uLv + 1 : cum.length - 1] || 0) : 0;
+                    var per = maxLv > 0 ? (cum[maxLv + 1 < cum.length ? maxLv + 1 : cum.length - 1] || 0) : 0;
+                    curTm += done;
+                    totalTm += per;
+                    var rem = per - done;
+                    if (rem > 0) { openCount++; if (rem > maxRemain) maxRemain = rem; }
                 }
             }
         }
@@ -1130,26 +1140,44 @@
             level: totalLv > 0 ? Math.min(curLv / totalLv * 100, 100) : 0,
             time: totalTm > 0 ? Math.min(curTm / totalTm * 100, 100) : null,
             curTm: curTm,
-            totalTm: totalTm
+            totalTm: totalTm,
+            openCount: openCount,
+            maxRemain: maxRemain
         };
     }
 
     // 剩余时间文案：totalTm − curTm（单位：秒）→ 「X天Y时」（满级/全完成输出「0天0时」）
     // workerCount > 1 时除以工人数（英雄/防御/其他依赖工人，多工人并行消化总工时）
     // 账号升级时间折扣：总时间/已完成/剩余统一 ×(1-折扣%)（分子分母同乘，百分比不变）
-    function formatRemainTime(totalTm, curTm, workerCount) {
-        var factor = 1 - CocTool.durationSearch.getCurrentDiscount() / 100;
-        var sec = Math.max(0, Math.round((totalTm - curTm) * factor));
-        if (workerCount > 1) sec = Math.round(sec / workerCount);
+    function fmtRemainSecs(sec) {
+        sec = Math.max(0, Math.round(sec));
         var days = Math.floor(sec / 86400);
         var hours = Math.round((sec % 86400) / 3600);
         if (hours === 24) { days += 1; hours = 0; }
         return days + '天' + hours + '时';
     }
+    function formatRemainTime(totalTm, curTm, workerCount) {
+        var factor = 1 - CocTool.durationSearch.getCurrentDiscount() / 100;
+        var sec = Math.max(0, Math.round((totalTm - curTm) * factor));
+        if (workerCount > 1) sec = Math.round(sec / workerCount);
+        return fmtRemainSecs(sec);
+    }
+    // 工人并行口径（2026-11-22 用户拍板）：未满级个体数 ≤ 工人数 → 取最长单件剩余；否则总剩余 ÷ 工人数
+    function formatWorkerRemain(p, workerCount) {
+        var factor = 1 - CocTool.durationSearch.getCurrentDiscount() / 100;
+        var sec;
+        if (workerCount > 0 && p.openCount > 0 && p.openCount <= workerCount) {
+            sec = Math.round((p.maxRemain || 0) * factor);
+        } else {
+            sec = Math.max(0, Math.round((p.totalTm - p.curTm) * factor));
+            if (workerCount > 1) sec = Math.round(sec / workerCount);
+        }
+        return fmtRemainSecs(sec);
+    }
 
     function remainEl(p, workerCount) {
         if (!p || p.time === null) return '';
-        return '<span class="ov-cat-pct ov-cat-remain"><img src="img/icons/shijian.webp" class="ov-mini-icon" onerror="this.style.display=\'none\'">' + formatRemainTime(p.totalTm, p.curTm, workerCount) + '</span>';
+        return '<span class="ov-cat-pct ov-cat-remain"><img src="img/icons/shijian.webp" class="ov-mini-icon" onerror="this.style.display=\'none\'">' + formatWorkerRemain(p, workerCount) + '</span>';
     }
 
     function refreshBars() {
@@ -1357,8 +1385,9 @@
             ['1000001', '1000014', '1000024', '1000023']
         ]);
         appendRowGroup(otherBody, '军队建筑', ARMY_BUILDINGS, m.buildings, uMap, lvlList, countMap, 'buildings', [
+            ['1000000', '1000106'],
             ['1000006', '1000026', '1000020', '1000029', '1000059'],
-            ['1000007', '1000068', '1000070', '1000071']
+            ['1000007', '1000068', '1000070', '1000071', '1000105']
         ]);
         appendRowGroup(otherBody, '其他', OTHER_BUILDINGS, m.buildings, uMap, lvlList, countMap, 'buildings', [
             ['1000064', '1000093']

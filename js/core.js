@@ -17,6 +17,7 @@
         nightMode: false,
         sleepStart: '22:00',
         sleepEnd: '08:00',
+        sleepNoNotify: false,
         darkMode: false,
         darkModeAuto: false,
         uiStyle: 'round3d',
@@ -791,8 +792,33 @@
         }
     }
 
+    // 软键盘弹出时隐藏底部导航（2026-11-22 用户口径）：手机端输入框聚焦后键盘占半屏，
+    // 固定底栏会被顶到键盘上方、再吃掉剩余可视区。文本输入聚焦 → body 加 kb-open（样式只在 ≤640px 生效），
+    // 失焦且焦点没落到另一个输入框时恢复；Android 返回键只收键盘但输入框仍聚焦的情况保持隐藏，点走即恢复。
+    function initKeyboardNavHide() {
+        if (!document.addEventListener) return;   // 单测桩只提供 getElementById/querySelectorAll
+        function isTextEntry(el) {
+            if (!el) return false;
+            if (el.isContentEditable) return true;
+            const tag = String(el.tagName || '').toLowerCase();
+            if (tag === 'textarea') return true;
+            if (tag !== 'input') return false;
+            const type = String(el.type || 'text').toLowerCase();
+            return ['text', 'search', 'number', 'password', 'email', 'tel', 'url', 'date', 'datetime-local', 'month', 'time', 'week'].indexOf(type) !== -1;
+        }
+        document.addEventListener('focusin', function (e) {
+            if (isTextEntry(e.target)) document.body.classList.add('kb-open');
+        });
+        document.addEventListener('focusout', function () {
+            setTimeout(function () {
+                if (!isTextEntry(document.activeElement)) document.body.classList.remove('kb-open');
+            }, 0);
+        });
+    }
+
     function initNavigation() {
         if (navigationBound) return;
+        initKeyboardNavHide();
         staticOverlaySet = new Set(document.querySelectorAll('.modal-overlay'));
         document.querySelectorAll('.nav-btn').forEach(button => {
             button.addEventListener('click', () => showPage(button.dataset.page));

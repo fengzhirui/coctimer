@@ -321,21 +321,29 @@ const RETRY_BASE_MS = 600;
         try { await Promise.race([uploadChain, new Promise(function (r) { setTimeout(r, 10000); })]); } catch (e) {}
     }
 
-    async function removeAccountCloud(tag, baseRevision) {
+    /** 单字段删除（删号 / 删部落共用）：DELETE + 409 自愈（拉最新 revision 校准账本后重试一次，单删幂等） */
+    async function deleteRemote(path, tag, baseRevision) {
         var result = await request(
-            '/account?tag=' + encodeURIComponent(tag) + '&baseRevision=' + encodeURIComponent(baseRevision),
+            path + '?tag=' + encodeURIComponent(tag) + '&baseRevision=' + encodeURIComponent(baseRevision),
             { method: 'DELETE' }
         );
-        // 409 自愈：拉最新 revision 校准账本后重试一次（单删是幂等操作）
         if (result && result.conflict) {
             const status = await getVersion();
             if (status && status.success) markRevision(Number(status.revision) || 0);
             result = await request(
-                '/account?tag=' + encodeURIComponent(tag) + '&baseRevision=' + encodeURIComponent(syncedRevision()),
+                path + '?tag=' + encodeURIComponent(tag) + '&baseRevision=' + encodeURIComponent(syncedRevision()),
                 { method: 'DELETE' }
             );
         }
         return result;
+    }
+
+    async function removeAccountCloud(tag, baseRevision) {
+        return deleteRemote('/account', tag, baseRevision);
+    }
+
+    async function removeClanCloud(tag, baseRevision) {
+        return deleteRemote('/clan', tag, baseRevision);
     }
 
     async function pushServer(tag, server, baseRevision) {
@@ -386,6 +394,7 @@ const RETRY_BASE_MS = 600;
         postAccountUnitSynced,
         awaitSettledUpload,
         removeAccountCloud,
+        removeClanCloud,
         pushServer
     });
 })(window);

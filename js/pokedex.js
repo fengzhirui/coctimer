@@ -26,10 +26,10 @@
         { key: 'shotsPerBurst', label: '连发数量', group: 'basic' },
         { key: 'timeBetweenBursts', label: '连发间隔', group: 'basic' },
         { key: 'triggerRange', label: '触发范围', group: 'basic' },
-        { key: 'triggerRadius', label: '触发半径', group: 'basic' },
-        { key: 'patrolRadius', label: '巡逻半径', group: 'basic' },
-        { key: 'deathDamageRadius', label: '死亡伤害半径', group: 'basic' },
-        { key: 'pushbackRange', label: '击退距离', group: 'basic' },
+        { key: 'triggerRadius', label: '触发半径', icon: 'att_DamageRadius', group: 'basic' },
+        { key: 'patrolRadius', label: '巡逻半径', icon: 'att_DamageRadius', group: 'basic' },
+        { key: 'deathDamageRadius', label: '死亡伤害半径', icon: 'att_DamageRadius', group: 'basic' },
+        { key: 'pushbackRange', label: '击退距离', icon: 'att_jb', group: 'basic' },
         { key: 'activationHousingSpace', label: '触发空间', group: 'basic' },
         { key: 'chainRange', label: '连锁范围', group: 'basic' },
         { key: 'maxChainTargets', label: '最大连锁目标', group: 'basic' },
@@ -43,25 +43,41 @@
             'Area Splash': '区域溅射', 'Area Splash (Ground Only)': '区域溅射（仅地面）',
             'Area Splash 1 and 3 tile Radius (Ground Only)': '区域溅射（1-3格，仅地面）',
             'Melee (Ground Only)': '近战（仅地面）', 'Ranged (Ground & Air)': '远程（陆空）',
-            'Ranged Single Target (Any target)': '远程单体（任意目标）',
+            'Ranged Single Target (Any target)': '远程单体',
             'Chain Lightning': '连锁闪电',
             'Air': '空中',
-            'Melee (with nearby air units)/Ranged (otherwise); (Ground & Air)': '近战/远程切换（陆空）'
+            'Melee (with nearby air units)/Ranged (otherwise); (Ground & Air)': '近/远(陆空)'
         }, group: 'basic' },
-        { key: 'guardianType', label: '守卫类型', enum: { longshot: '远袭', smasher: '粉碎', logger: '滚木' }, group: 'basic' },
+        // 小队单位数量（国服小队兵种 4000195-4000206，2026-11-22）：图标统一 att_kl
+        { key: 'barbarianCount', label: '野蛮人数量', icon: 'att_kl', group: 'basic' },
+        { key: 'archerCount', label: '弓箭手数量', icon: 'att_kl', group: 'basic' },
+        { key: 'giantCount', label: '巨人数量', icon: 'att_kl', group: 'basic' },
+        { key: 'wizardCount', label: '法师数量', icon: 'att_kl', group: 'basic' },
+        { key: 'wallBreakerCount', label: '炸弹人数量', icon: 'att_kl', group: 'basic' },
+        { key: 'minionCount', label: '亡灵数量', icon: 'att_kl', group: 'basic' },
+        { key: 'healerCount', label: '天使数量', icon: 'att_kl', group: 'basic' },
+        { key: 'balloonCount', label: '气球兵数量', icon: 'att_kl', group: 'basic' },
+        { key: 'golemCount', label: '戈仑石人数量', icon: 'att_kl', group: 'basic' },
+        { key: 'witchCount', label: '女巫数量', icon: 'att_kl', group: 'basic' },
+        { key: 'hogRiderCount', label: '野猪骑士数量', icon: 'att_kl', group: 'basic' },
+        { key: 'minerCount', label: '掘地矿工数量', icon: 'att_kl', group: 'basic' },
+        { key: 'pekkaCount', label: '皮卡超人数量', icon: 'att_kl', group: 'basic' },
+        { key: 'electroTitanCount', label: '雷霆泰坦数量', icon: 'att_kl', group: 'basic' },
+        { key: 'dragonCount', label: '飞龙数量', icon: 'att_kl', group: 'basic' },
+        { key: 'dragonRiderCount', label: '龙骑数量', icon: 'att_kl', group: 'basic' },
+        { key: 'babyDragonCount', label: '飞龙宝宝数量', icon: 'att_kl', group: 'basic' },
         { key: 'housingSpace', label: '空间', icon: 'att_kj', group: 'basic' },
         { key: 'movementSpeed', label: '移速', icon: 'att_Speed', group: 'basic' },
         { key: 'preferredTarget', label: '攻击偏好', icon: 'att_Target', group: 'basic' },
         { key: 'barrackLevelRequired', label: '训练营解锁等级', icon: 'att_xly', group: 'basic' },
-        { key: 'spellDuration', label: '持续时间', icon: 'shijian', fmt: 'sec', group: 'basic' },
         { key: 'evolveTime', label: '变身时间', icon: 'shijian', fmt: 'sec', group: 'basic' },
         { key: 'spellDuration', label: '持续时间', table: '持续时间', icon: 'shijian', fmt: 'sec', group: 'level' },
         { key: 'angerDuration', label: '激怒时间', table: '激怒时间', icon: 'shijian', fmt: 'sec', group: 'level' },
         { key: 'radius', label: '范围', icon: 'att_DamageRadius', group: 'basic' },
         { key: 'radius', label: '范围', table: '范围', icon: 'att_DamageRadius', group: 'level' },
-        { key: 'damageRadius', label: '伤害半径', group: 'basic' },
+        { key: 'damageRadius', label: '伤害半径', icon: 'att_DamageRadius', fmt: 'tiles', group: 'basic' },
         { key: 'searchRadius', label: '警戒范围', icon: 'att_Range', group: 'basic' },
-        { key: 'lifetime', label: '存活时间', fmt: 'sec', group: 'basic' },
+        { key: 'lifetime', label: '存活时间', icon: 'shijian', fmt: 'sec', group: 'basic' },
         { key: 'wallRings', label: '城墙戒指', group: 'basic' },
         { key: 'postHitRange', label: '命中后射程', group: 'basic' },
         { key: 'rarity', label: '稀有度', icon: 'att_xyd', enum: { Common: '普通', Epic: '史诗' }, group: 'basic' },
@@ -73,14 +89,21 @@
         { key: 'abilityType', label: '能力类型', icon: 'att_Spec', enum: { Active: '主动', Passive: '被动' }, group: 'basic' },
 
         // 等级属性（stats + 升级字段）
+        { key: 'hp', label: '生命值', table: '生命', icon: 'att_Hitpoint', group: 'level' },
         { key: 'dps', label: '每秒伤害', table: '秒伤', icon: 'att_Damage', group: 'level' },
         { key: 'damagePerShot', label: '单次伤害', icon: 'att_Damage', group: 'level' },
         { key: 'damageVsWalls', label: '对墙伤害', icon: 'att_Damage', group: 'level' },
-        { key: 'hp', label: '生命值', table: '生命', icon: 'att_Hitpoint', group: 'level' },
         { key: 'damage', label: '伤害', icon: 'att_Damage', group: 'level' },
         { key: 'totalHealing', label: '部队总治疗量', table: '部队总治疗', icon: 'att_hp+', group: 'level' },
         { key: 'totalHealingOnHeroes', label: '英雄总治疗量', table: '英雄总治疗', icon: 'att_herohp+', group: 'level' },
         { key: 'deathDamage', label: '死亡伤害', icon: 'att_Deathdamage', group: 'level' },
+        // 小队专属词条（国服小队兵种 4000195-4000206，2026-11-21）：1 级未激活，2/3 级生效
+        { key: 'maxSplashTargets', label: '最大溅射数量', icon: 'att_Spec', group: 'level' },
+        { key: 'stealthOpening', label: '隐秘开场', icon: 'att_Spec', group: 'level' },
+        { key: 'trapResistance', label: '陷阱抗性', icon: 'att_Spec', group: 'level' },
+        { key: 'invincibleEntrance', label: '无敌登场', icon: 'att_Spec', group: 'level' },
+        { key: 'focusFire', label: '集火攻击', icon: 'att_Spec', group: 'level' },
+        { key: 'collectiveRage', label: '集体狂暴', icon: 'att_Spec', group: 'level' },
         { key: 'cost', label: '升级花费', table: '升级花费', fmt: 'cost', group: 'level' },
         { key: 'time', label: '升级时间', table: '升级时间', fmt: 'time', icon: 'shijian', group: 'level' },
         { key: 'laboratoryRequired', label: '实验室等级', icon: 'att_sys', group: 'level' },
@@ -92,6 +115,9 @@
         { key: 'productionRate', label: '生产效率', group: 'level' },
         { key: 'housingSpace', label: '空间', icon: 'att_kj', group: 'level' },
         { key: 'movementSpeed', label: '移速', icon: 'att_Speed', group: 'level' },
+        { key: 'range', label: '攻击距离', fmt: 'range', icon: 'att_Range', group: 'level' },
+        { key: 'attackSpeed', label: '攻速', icon: 'att_Attackspeed', group: 'level' },
+        { key: 'lifetime', label: '存活时间', icon: 'shijian', fmt: 'sec', group: 'level' },
         { key: 'clonedCapacity', label: '克隆单位', icon: 'att_kl', group: 'level' },
         { key: 'recalledCapacity', label: '可召回部队数量', table: '可召回部队', icon: 'att_kj', group: 'level' },
         { key: 'heroHealPercent', label: '复活后生命值%', table: '复活生命', icon: 'att_herohp+', group: 'level' },
@@ -107,29 +133,47 @@
     const EQUIPMENT_LABELS = [
         { key: 'healPerCounter', label: '每次反击治疗', icon: 'att_hp+' },
         { key: 'counterDamage', label: '反击伤害', icon: 'att_Damage' },
+        { key: 'counterDamagePercent', label: '反击伤害%', icon: 'att_Damage' },
+        { key: 'elixirCapacity', label: '圣水容量', icon: 'att_elixir_cap' },
+        { key: 'goldCapacity', label: '金币容量', icon: 'att_gold_cap' },
+        { key: 'darkElixirCapacity', label: '黑油容量', icon: 'att_dark_cap' },
+        { key: 'builderElixirCapacity', label: '圣水容量', icon: 'att_night_elixir_cap' },
+        { key: 'builderGoldCapacity', label: '金币容量', icon: 'att_night_gold_cap' },
+        { key: 'elixirProductionRate', label: '生产效率', icon: 'Elixir' },
+        { key: 'goldProductionRate', label: '生产效率', icon: 'Gold' },
+        { key: 'darkElixirProductionRate', label: '生产效率', icon: 'Dark_Elixir' },
+        { key: 'builderElixirProductionRate', label: '生产效率', icon: 'Elixir2' },
+        { key: 'builderGoldProductionRate', label: '生产效率', icon: 'Gold2' },
+        { key: 'unlocks', label: '解锁', icon: 'att_xly' },
         { key: 'hitpointIncrease', label: '生命值提升', icon: 'att_Hitpoint' },
         { key: 'hpRecoveryIncrease', label: '生命恢复', icon: 'att_hp+' },
-        { key: 'hpIncreasePercent', label: '生命加成' },
-        { key: 'maxHpIncrease', label: '最大生命提升%', icon: 'att_Hitpoint' },
+        { key: 'hpIncreasePercent', label: '生命值加成%', icon: 'att_Hitpoint' },
+        { key: 'maxHpIncrease', label: '最大生命值提升', icon: 'att_Hitpoint' },
         { key: 'maxHealthIncrease', label: '最大生命提升%', icon: 'att_Hitpoint' },
         { key: 'dpsIncrease', label: '每秒伤害提升', icon: 'att_Damage' },
         { key: 'damageOverTime', label: '持续伤害', table: '持续伤害', icon: 'att_dy', group: 'level' },
         { key: 'speedDecrease', label: '速度降低%', table: '速度降低', icon: 'att_frost', group: 'level' },
         { key: 'attackRateDecrease', label: '攻速降低%', table: '攻速降低', icon: 'att_Attackspeed', group: 'level' },
         { key: 'damageIncrease', label: '伤害加成%', icon: 'att_Damage' },
-        { key: 'damageIncreasePercent', label: '伤害加成', icon: 'att_Damage' },
+        { key: 'damageIncreasePercent', label: '部队伤害加成', icon: 'att_Damage' },
         { key: 'maxDamageIncrease', label: '最大伤害提升%', icon: 'att_Damage' },
         { key: 'damagePerShotIncrease', label: '单次伤害提升', icon: 'att_Damage' },
         { key: 'damagePerHit', label: '单次伤害', icon: 'att_Damage' },
+        { key: 'damagePerAttack', label: '每发陨石伤害', icon: 'att_Damage' },
         { key: 'abilityDamage', label: '技能伤害', icon: 'att_Damage' },
-        { key: 'abilityTotalDamage', label: '技能总伤害', icon: 'att_Damage' },
+        { key: 'abilityTotalDamage', label: '技能伤害', icon: 'att_Damage' },
         { key: 'abilityDuration', label: '技能持续时间', icon: 'shijian', fmt: 'dur' },
+        { key: 'rageDuration', label: '狂暴时间', icon: 'shijian', fmt: 'dur' },
         { key: 'abilityAttackSpeedIncrease', label: '技能攻速提升', icon: 'att_Attackspeed' },
         { key: 'attackSpeedIncrease', label: '攻速提升%', icon: 'att_Attackspeed' },
         { key: 'movementSpeedIncrease', label: '移速提升', icon: 'att_Speed' },
         { key: 'speedIncrease', label: '移速提升', icon: 'att_Speed' },
+        { key: 'abilitySpeedIncrease', label: '技能移速提升', icon: 'att_Speed' },
         { key: 'attackRange', label: '攻击距离', icon: 'att_Range' },
         { key: 'damageRadius', label: '伤害半径', icon: 'att_DamageRadius', fmt: 'tiles' },
+        { key: 'abilityRadius', label: '范围', icon: 'att_DamageRadius', fmt: 'tiles' },
+        { key: 'splashRadius', label: '溅射范围', icon: 'att_DamageRadius', fmt: 'tiles' },
+        { key: 'deathSplashRadius', label: '死亡溅射范围', icon: 'att_DamageRadius', fmt: 'tiles' },
         { key: 'healingPerSecond', label: '每秒治疗量', icon: 'att_hp+' },
         { key: 'healingPerPulse', label: '每次治疗量', icon: 'att_hp+' },
         { key: 'healingPerSecondOnHeroes', label: '英雄每秒治疗量', icon: 'att_herohp+' },
@@ -146,28 +190,49 @@
         { key: 'slowDownDuration', label: '减速持续时间', icon: 'shijian', fmt: 'dur' },
         { key: 'slowDownPercent', label: '减速百分比', icon: 'att_frost' },
         { key: 'stunDuration', label: '眩晕持续时间', icon: 'shijian', fmt: 'dur' },
+        { key: 'abilityStunDuration', label: '眩晕持续时间', icon: 'att_xy', fmt: 'dur' },
         { key: 'numberOfAttacks', label: '攻击次数', icon: 'cishu' },
         { key: 'numberOfTargets', label: '目标数量', icon: 'att_Target' },
         { key: 'projectileDamage', label: '弹道伤害', icon: 'att_Damage' },
+        { key: 'projectileRange', label: '弹道范围', icon: 'att_DamageRadius', fmt: 'tiles' },
         { key: 'projectileDamagePerTarget', label: '每次反弹伤害', icon: 'att_Damage' },
-        { key: 'auraDps', label: '光环伤害', icon: 'att_DamageRadius' },
+        { key: 'auraDps', label: '光环每秒伤害', icon: 'att_DamageRadius' },
         { key: 'auraDamagePerHit', label: '光环单次伤害', icon: 'att_Damage' },
+        { key: 'rocketSpearRange', label: '火箭飞矛射程', icon: 'att_Range' },
         { key: 'cooldownTime', label: '冷却时间', icon: 'shijian', fmt: 'dur' },
         // 传送吊坠（90000061，2026-10-07 占位数据）的四个新属性（生命恢复复用上面的 healthRecovery）
-        { key: 'teleportRadius', label: '传送半径', icon: 'att_Range', fmt: 'tiles' },
+        { key: 'teleportRadius', label: '传送半径', icon: 'att_DamageRadius', fmt: 'tiles' },
+        { key: 'earthquakeRadius', label: '地震半径', icon: 'att_DamageRadius', fmt: 'tiles' },
         { key: 'deployHealPercent', label: '部署治疗量%', icon: 'att_hp+' },
-        { key: 'speedBoostDuration', label: '加速时间', icon: 'shijian', fmt: 'dur' },
-        { key: 'recallCapacity', label: '召回容量', icon: 'att_Target' },
-        { key: 'damageOnDefeat', label: '阵亡伤害' },
+        { key: 'speedBoostDuration', label: '加速时间', icon: 'att_Speed', fmt: 'dur' },
+        { key: 'recallCapacity', label: '召回容量', icon: 'att_kj' },
         { key: 'buildingDamagePercent', label: '对建筑伤害%', icon: 'att_hp-' },
         { key: 'troopDamagePercent', label: '对兵种伤害%', icon: 'att_hp-' },
-        { key: 'barbarianDamageIncrease', label: '野蛮人伤害加成', icon: 'att_Damage' },
-        { key: 'barbarianSpeedIncrease', label: '野蛮人移速加成', icon: 'att_Speed' },
-        { key: 'clones', label: '克隆数量' },
-        { key: 'cloneDps', label: '克隆秒伤' },
-        { key: 'cloneHealth', label: '克隆生命' },
-        { key: 'cloneDuration', label: '克隆持续时间', fmt: 'dur' },
+        { key: 'barbarianDamageIncrease', label: '狂暴伤害提升', icon: 'att_Damage' },
+        { key: 'barbarianSpeedIncrease', label: '狂暴移速加成', icon: 'att_Speed' },
+        { key: 'clones', label: '克隆数量', icon: 'att_kl' },
+        { key: 'cloneDps', label: '克隆伤害', icon: 'att_Damage' },
+        { key: 'cloneHealth', label: '克隆生命', icon: 'att_Hitpoint' },
+        { key: 'cloneDuration', label: '克隆持续时间', fmt: 'dur', icon: 'shijian' },
         { key: 'summoned', label: '召唤数量', icon: 'att_kl' },
+        { key: 'frostmitesPerSummon', label: '召唤数量', icon: 'att_kl' },
+        { key: 'poisonMaxDps', label: '持续伤害', icon: 'att_dy' },
+        { key: 'poisonAttackRateDecreasePercent', label: '攻速降低%', icon: 'att_Attackspeed' },
+        { key: 'poisonSpeedDecreasePercent', label: '速度降低%', icon: 'att_Speed' },
+        { key: 'poisonAttackRateDecrease', label: '攻速降低%', icon: 'att_Attackspeed' },
+        { key: 'poisonSpeedDecrease', label: '速度降低%', icon: 'att_Speed' },
+        { key: 'auraHpIncrease', label: '生命值加成%', icon: 'att_Hitpoint' },
+        { key: 'golemitesSpawned', label: '死亡生成数量', icon: 'att_kl' },
+        { key: 'pupsOnOffense', label: '死亡生成数量', icon: 'att_kl' },
+        { key: 'deathFreezeTimeOnOffense', label: '冻结时间', icon: 'shijian', fmt: 'dur' },
+        { key: 'freezeTime', label: '冻结时间', icon: 'shijian', fmt: 'dur' },
+        { key: 'burstCount', label: '单次连发数', icon: 'att_ls' },
+        { key: 'longShotCount', label: '远射次数', icon: 'att_kl' },
+        { key: 'longShotRange', label: '远射距离', icon: 'att_Range' },
+        { key: 'damageReductionPercent', label: '伤害减免%', icon: 'att_hp-' },
+        { key: 'speedBoost', label: '速度提高', icon: 'att_Speed' },
+        { key: 'troopBoostHousingSpace', label: '部队加成空间', icon: 'att_kj' },
+        { key: 'auraHousingSpace', label: '光环空间', icon: 'att_kj' },
         { key: 'summonedPerSummon', label: '每次召唤数量', table: '每次召唤', icon: 'att_kl', group: 'level' },
         { key: 'maxSummoned', label: '最大召唤数量', table: '最大召唤', icon: 'att_kl', group: 'level' },
         { key: 'barrelCount', label: '召唤次数', table: '召唤次数', icon: 'att_kl', group: 'level' },
@@ -177,9 +242,12 @@
         { key: 'summonedWallBreakers', label: '炸弹人数量', table: '炸弹人', icon: 'att_kl', group: 'level' },
         { key: 'summonedMinions', label: '亡灵数量', table: '亡灵', icon: 'att_kl', group: 'level' },
         { key: 'summonedBalloons', label: '气球数量', table: '气球', icon: 'att_kl', group: 'level' },
-        { key: 'summonedBabyDragons', label: '飞龙数量', table: '飞龙', icon: 'att_kl', group: 'level' },
+        { key: 'summonedBabyDragons', label: '龙宝数量', table: '龙宝', icon: 'att_kl', group: 'level' },
+        { key: 'pekkasSpawned', label: '皮卡数量', table: '皮卡', icon: 'att_kl', group: 'level' },
+        { key: 'wizardsSpawned', label: '法师数量', table: '法师', icon: 'att_kl', group: 'level' },
         { key: 'summonedLevel', label: '召唤单位等级', icon: 'att_zhdj' },
-        { key: 'archerInvisibilityDuration', label: '弓箭手隐身时长', fmt: 'dur' },
+        { key: 'archerInvisibilityDuration', label: '隐身时长', icon: 'att_ys', fmt: 'dur' },
+        { key: 'invisibilityDuration', label: '隐身时长', icon: 'att_ys', fmt: 'dur' },
         { key: 'blacksmithLevelRequired', label: '铁匠铺等级', icon: 'att_tjp' },
         { key: 'upgradeShinyOre', label: '蓝矿', icon: 'Shiny_Ore' },
         { key: 'upgradeGlowingOre', label: '紫矿', icon: 'Glowy_Ore' },
@@ -195,7 +263,7 @@
         'preferredTarget', 'barrackLevelRequired', 'darkBarrackLevelRequired',
         'spellFactoryLevelRequired', 'workshopLevelRequired', 'builderBarracksRequired',
         'petHouseLevelRequired', 'heroHallLevelRequired', 'blacksmithLevelRequired',
-        'spellType', 'troopType', 'attackType', 'guardianType', 'lifetime',
+        'spellType', 'troopType', 'attackType', 'lifetime',
         'triggerRadius', 'damageRadius', 'searchRadius', 'wallRings', 'postHitRange',
         'summonCooldown', 'rageSpeedIncrease', 'numberOfTargets', 'auraRange',
         'favoriteTarget', 'springCapacity', 'aoeRadius', 'pushDistance',
@@ -245,6 +313,9 @@
 
     let currentEntity = null;
     let currentAbility = null;
+    // 双滑块最近一次写入的位置（判断"拖动前是否重叠"，input 事件里新值已进 DOM）
+    let lastStartPos = 1;
+    let lastEndPos = 1;
     // 打开图鉴时的账号等级：**只是打开瞬间的默认起点**（今天两个拇指都落在这里），不再参与累计计算——
     // 累计的起点改由「起点等级」拇指给（2026-09-20 双滑块改造）
     let accountLevel = 1;
@@ -288,7 +359,8 @@
         if (h) parts.push(h + '时');
         if (m) parts.push(m + '分');
         if (s) parts.push(s + '秒');
-        return parts.length ? parts.join('') : '0秒';
+        // 最多 3 个单位（天/时/分/秒 顺序取前三个）：天时分都在时自然舍弃秒，避免累计时间过长换行
+        return parts.length ? parts.slice(0, 3).join('') : '0秒';
     }
     function fmtCost(v) {
         if (v === undefined || v === null) return '—';
@@ -339,6 +411,38 @@
         return (table && v !== undefined && table[v] !== undefined) ? table[v] : v;
     }
 
+    // ---------- 可选顺序覆盖（数据驱动） ----------
+    // entity.ui = { basic:[...], level:[...], table:[...] }
+    // ability.ui = { level:[...], table:[...] }
+    // 列出的字段按数组顺序优先；未列出的字段保持默认顺序（稳定排序）。
+    function applyFieldOrder(fields, order) {
+        if (!Array.isArray(order) || !order.length) return fields;
+        const rank = new Map();
+        order.forEach((k, i) => { if (typeof k === 'string' && !rank.has(k)) rank.set(k, i); });
+        if (!rank.size) return fields;
+        const fallback = rank.size + 10000;
+        return fields.slice().sort((a, b) => {
+            const ra = rank.has(a.key) ? rank.get(a.key) : fallback;
+            const rb = rank.has(b.key) ? rank.get(b.key) : fallback;
+            return ra - rb;
+        });
+    }
+    function uiOrder(entity, ability, section) {
+        const abUi = ability && ability.ui;
+        if (abUi && Array.isArray(abUi[section])) return abUi[section];
+        const eUi = entity && entity.ui;
+        if (eUi && Array.isArray(eUi[section])) return eUi[section];
+        return null;
+    }
+    // entity.ui.hide / ability.ui.hide：不展示的字段（数据仍保留）
+    function uiHide(entity, ability) {
+        const out = new Set();
+        const add = ui => { if (ui && Array.isArray(ui.hide)) ui.hide.forEach(k => out.add(k)); };
+        add(entity && entity.ui);
+        add(ability && ability.ui);
+        return out;
+    }
+
     // ---------- 数据收集（数据驱动） ----------
     // 静态属性：traits ∪ modes.normal（建筑/守卫统一结构）∪ 属性白名单顶层字段
     function collectStatic(entity) {
@@ -373,10 +477,57 @@
     }
 
     // ---------- 渲染 ----------
+    // 数值列自适应：内容过长会换行 → 行高忽高忽低（拖等级滑块时卡片跳动）。
+    // 先 nowrap 逐步缩字号（最低 5px）；仍放不下才恢复换行，避免长文案压到隔壁列。
+    // 行高由 CSS 固定（.v line-height:19px），缩字号不改行高。
+    function fitValueWidths(root) {
+        if (!root) return;
+        root.querySelectorAll('.basic-text .v').forEach(v => {
+            v.style.fontSize = '';
+            v.style.whiteSpace = 'nowrap';
+            let size = parseFloat(getComputedStyle(v).fontSize) || 14;
+            while (size > 5 && v.scrollWidth > v.clientWidth + 0.5) {
+                size -= 0.5;
+                v.style.fontSize = size + 'px';
+            }
+            if (v.scrollWidth > v.clientWidth + 0.5) {
+                v.style.whiteSpace = '';
+                v.style.fontSize = '';
+            }
+        });
+        root._fitW = root.clientWidth;   // 记录已适配宽度（容器宽度变化时才需要重算）
+    }
+    // 字号自适应重算（所有属性列共用）：初次渲染只测一次，字体异步加载完成 / 转屏 / 分屏 / 桌面调试缩放
+    // 让列宽变化后，长文案（如「野蛮人弓箭手小队」）不会伸出卡片。force = 字体度量变化时强制重算。
+    function refitValueWidths(force) {
+        const page = els.page();
+        if (!page || page.style.display === 'none') return;
+        [els.basic(), els.level()].forEach(grid => {
+            if (!grid) return;
+            if (!force && grid._fitW === grid.clientWidth) return;
+            fitValueWidths(grid);
+        });
+    }
+    let refitTimer = null;
+    function refitValueWidthsSoon() {
+        if (refitTimer) clearTimeout(refitTimer);
+        refitTimer = setTimeout(() => { refitTimer = null; refitValueWidths(false); }, 80);
+    }
     function renderBasic(entity) {
         const staticData = collectStatic(entity);
         let html = '';
-        FIELD_META.forEach(f => {
+        let fields = FIELD_META.filter(f => f.group === 'basic');
+        // 装备基本属性：稀有度 → 所属英雄 → 能力类型 → 其余 → 攻击偏好（最后）
+        if (entity.category === 'hero-equipment') {
+            const head = ['rarity', 'hero', 'abilityType'];
+            const rank = k => k === 'preferredTarget' ? 9 : (head.indexOf(k) !== -1 ? head.indexOf(k) : 5);
+            fields.sort((a, b) => rank(a.key) - rank(b.key));
+        }
+        const basicOrder = uiOrder(entity, null, 'basic');
+        if (basicOrder) fields = applyFieldOrder(fields, basicOrder);
+        const hidden = uiHide(entity, null);
+        fields = fields.filter(f => !hidden.has(f.key));
+        fields.forEach(f => {
             if (f.group !== 'basic') return;
             let v = staticData[f.key];
             if (v === undefined || v === null) return;
@@ -391,13 +542,16 @@
                 '</div>';
         });
         els.basic().innerHTML = html;
+        fitValueWidths(els.basic());
+        CocTool.pokedexArt.updateBasicArt(entity);
     }
 
     // 解锁数量表：大本等级 × 解锁数量（availablePerTownHall / availablePerBuilderHall）
     function renderAvailability(entity) {
         const sec = el('pokedex-apt-sec');
         if (!sec) return;
-        const apt = entity.availablePerTownHall || entity.availablePerBuilderHall;
+        // 守卫每种只会有一个，解锁数量表没有信息量（用户 2026-11-21 口径）
+        const apt = entity.category === 'guardian' ? null : (entity.availablePerTownHall || entity.availablePerBuilderHall);
         if (!apt || !apt.length) {
             sec.style.display = 'none';
             return;
@@ -442,13 +596,16 @@
 
     // 累计升级时间/花费：起点拇指 → 终点拇指 的区间总和（含终点级一段）
     // kind: 'time' 返回 fmtTime 字符串；'cost' 返回 fmtCost 字符串；无累计（起点≥终点）返回 null
+    // 起点可到 0（仅本体 1 级有建造时间/花费的实体）：位置 0 = 从零开始，累计含 levels[0]（0→1 级）
     function cumulative(kind) {
         const levels = currentAbility ? currentAbility.levels : (currentEntity ? currentEntity.levels : []);
         const sem = sliderSemantics(levels);
-        const to = rawToPos(Number(els.sliderEnd().value) || 1, levels, sem);
-        const from = rawToPos(Number(els.sliderStart().value) || 1, levels, sem);
+        const endRaw = Number(els.sliderEnd().value);
+        const startRaw = Number(els.sliderStart().value);
+        const to = rawToPos(isFinite(endRaw) ? endRaw : sem.min, levels, sem);
+        const from = rawToPos(isFinite(startRaw) ? startRaw : sem.min, levels, sem);
         if (to <= from) return null;
-        if (from < 1 || from >= levels.length) return null;
+        if (from < 0 || from >= levels.length) return null;
         if (kind === 'time') {
             let s = { days: 0, hours: 0, minutes: 0, seconds: 0 };
             // levels[i] = level i+1 的数据（time = 升到 level i+1 的时间）：从 from 级升到 to 级 = levels[from..to-1]
@@ -497,11 +654,32 @@
         return null;
     }
 
+    // 基本属性卡已展示的字段：本体 tab 的等级卡不再重复展示（如建筑的攻击距离/攻速在 modes.normal 与等级 stats 里各有一份）
+    function basicFieldKeys(entity) {
+        const sd = collectStatic(entity);
+        const hidden = uiHide(entity, null);
+        const out = new Set();
+        FIELD_META.forEach(f => {
+            if (f.group !== 'basic' || hidden.has(f.key)) return;
+            const v = sd[f.key];
+            if (v !== undefined && v !== null) out.add(f.key);
+        });
+        return out;
+    }
+
     function renderLevel(lv) {
         const d = collectLevel(lv);
         let html = '';
         // 稳定排序（组内保持 FIELD_META 原顺序）：属性 → 时间/花费 → 建筑等级 → 升级经验
-        const fields = buildLevelMeta().slice().sort((a, b) => levelFieldWeight(a) - levelFieldWeight(b));
+        // 单实体顺序走 entity.ui.level / ability.ui.level 覆盖，不写全局特例
+        const fields0 = buildLevelMeta().slice().sort((a, b) => levelFieldWeight(a) - levelFieldWeight(b));
+        const levelOrder = uiOrder(currentEntity, currentAbility, 'level');
+        const hidden = uiHide(currentEntity, currentAbility);
+        // 形态 tab（召唤物/超级兵种/精工模块）不参与去重：那些字段是形态自己的，不是本体基本属性的重复
+        const basicKeys = (!currentAbility && currentEntity) ? basicFieldKeys(currentEntity) : null;
+        const fields = (levelOrder ? applyFieldOrder(fields0, levelOrder) : fields0)
+            .filter(f => !hidden.has(f.key))
+            .filter(f => !(basicKeys && basicKeys.has(f.key)));
         fields.forEach(f => {
             const v = d[f.key];
             if (v === undefined || v === null) return;
@@ -513,6 +691,8 @@
                 '</div>';
         });
         els.level().innerHTML = html;
+        fitValueWidths(els.level());
+        CocTool.pokedexArt.updateLevelArt(lv, currentEntity, currentAbility);
     }
 
     // 等级表格表头图标白名单（用户确认无歧义字段）：时间/花费/升级经验/各类建筑等级；其余列保留文字表头
@@ -527,6 +707,20 @@
         spellFactoryLevelRequired: 'att_fsgc',
         petHouseLevelRequired: 'att_pets',
         blacksmithLevelRequired: 'att_tjp',
+        clones: 'att_kl',
+        cloneDps: 'att_Damage',
+        cloneHealth: 'att_Hitpoint',
+        cloneDuration: 'shijian',
+        invisibilityDuration: 'att_ys',
+        archerInvisibilityDuration: 'att_ys',
+        rageDuration: 'shijian',
+        teleportRadius: 'att_DamageRadius',
+        earthquakeRadius: 'att_DamageRadius',
+        speedBoostDuration: 'att_Speed',
+        recallCapacity: 'att_kj',
+        hpIncreasePercent: 'att_Hitpoint',
+        abilityRadius: 'att_DamageRadius',
+        abilityStunDuration: 'att_xy',
         upgradeShinyOre: 'Shiny_Ore',
         upgradeGlowingOre: 'Glowy_Ore',
         upgradeStarryOre: 'Starry_Ore'
@@ -577,7 +771,7 @@
                 if (d[f.key] !== undefined && d[f.key] !== null) present[f.key] = true;
             });
         });
-        const cols = buildLevelMeta().filter(f => present[f.key]);
+        let cols = buildLevelMeta().filter(f => present[f.key]);
         // 表格列序（等级列之后）：时间 → 花费 → 其他属性 → 其他建筑等级 → 大本营等级 → 升级经验
         const PRIORITY = { time: 0, cost: 1, xpGained: 5, townHallRequired: 4, builderHallRequired: 4 };
         cols.sort((a, b) => {
@@ -585,6 +779,11 @@
             const pb = PRIORITY[b.key] !== undefined ? PRIORITY[b.key] : (LEVEL_BUILDING_REQ.indexOf(b.key) !== -1 ? 3 : 2);
             return pa - pb;
         });
+        // 表格列序默认跟随单实体 ui.level（同一实体的卡片/表格顺序保持一致），ui.table 可单独覆盖
+        const tableOrder = uiOrder(currentEntity, currentAbility, 'table') || uiOrder(currentEntity, currentAbility, 'level');
+        if (tableOrder) cols = applyFieldOrder(cols, tableOrder);
+        const hidden = uiHide(currentEntity, currentAbility);
+        cols = cols.filter(f => !hidden.has(f.key));
 
         // 数量型实体（instances 多条）：表格首列语义为"建筑数量"
         let head = '<tr><th>' + (currentEntity && currentEntity.instances && currentEntity.instances.length > 1 ? '数量' : '等级') + '</th>';
@@ -618,24 +817,37 @@
         els.tbody().innerHTML = body;
     }
 
+    // 1 级是否带建造时间/花费（0→1）：这类实体起点允许调到 0 级，用于看"从零到满级"的总量
+    function levelZeroEnabled(levels) {
+        const l0 = levels && levels[0];
+        if (!l0 || (l0.level || 1) !== 1) return false;
+        const t = l0.time;
+        const sec = t ? (t.days || 0) * 86400 + (t.hours || 0) * 3600 + (t.minutes || 0) * 60 + (t.seconds || 0) : 0;
+        return sec > 0 || (typeof l0.cost === 'number' && l0.cost > 0);
+    }
     // 滑块语义：等级编号连续时滑块值=等级编号（如战斗直升机解锁即 15 级、超级形态 8-13），
-    // 否则（supercharge 充能条目 level 恒为 1 等不连续场景）滑块值=位置 1..N
+    // 否则（supercharge 充能条目 level 恒为 1 等不连续场景）滑块值=位置 1..N。
+    // zeroStart = 起点可到 0（本体 1 级有建造时间/花费时），0 是"从零开始"的虚拟位置。
     function sliderSemantics(levels) {
-        if (!levels || levels.length < 2) return { mode: 'pos', min: 1, max: levels ? levels.length : 1 };
+        const zeroStart = levelZeroEnabled(levels);
+        if (!levels || levels.length < 2) return { mode: 'pos', min: 1, max: levels ? levels.length : 1, zeroStart: zeroStart };
         for (let i = 1; i < levels.length; i++) {
-            if ((levels[i].level || 0) !== (levels[i - 1].level || 0) + 1) return { mode: 'pos', min: 1, max: levels.length };
+            if ((levels[i].level || 0) !== (levels[i - 1].level || 0) + 1) return { mode: 'pos', min: 1, max: levels.length, zeroStart: zeroStart };
         }
         const first = levels[0].level || 1;
-        return { mode: 'lv', min: first, max: first + levels.length - 1 };
+        return { mode: 'lv', min: first, max: first + levels.length - 1, zeroStart: zeroStart };
     }
-    // 原始值（等级编号或位置）→ 表位置
+    // 原始值（等级编号或位置）→ 表位置（0 = 虚拟的"0 级起点"，仅 zeroStart 时合法）
     function rawToPos(v, levels, sem) {
-        v = Math.round(v) || sem.min;
+        v = Math.round(v);
+        if (!isFinite(v)) v = sem.min;
         if (sem.mode === 'lv') v = v - (levels[0].level || 1) + 1;
-        return Math.min(Math.max(v, 1), levels.length);
+        const minPos = sem.zeroStart ? 0 : 1;
+        return Math.min(Math.max(v, minPos), levels.length);
     }
-    // 表位置 → 原始值（写回滑块）
+    // 表位置 → 原始值（写回滑块；位置 0 → 原始值 0）
     function posToRaw(pos, levels, sem) {
+        if (pos === 0) return 0;
         return sem.mode === 'lv' ? ((levels[pos - 1] && levels[pos - 1].level) || pos) : pos;
     }
 
@@ -646,18 +858,23 @@
     // 两个拇指都写进 DOM（DOM 是取值的唯一真源），并刷新区间填充
     function writeRange(levels, aPos, bPos) {
         const n = levels.length;
+        const sem = sliderSemantics(levels);
         const s = els.sliderStart(), e = els.sliderEnd();
-        s.value = posToRaw(aPos, levels, sliderSemantics(levels));
-        e.value = posToRaw(bPos, levels, sliderSemantics(levels));
+        s.value = posToRaw(aPos, levels, sem);
+        e.value = posToRaw(bPos, levels, sem);
         els.lvStart().value = posLabel(aPos, levels);
         els.lvEnd().value = posLabel(bPos, levels);
         // 填充：按表位置百分比画（轨道两端各内缩半个拇指宽，与原生拇指行程对齐）
+        // zeroStart 时位置 0..N 共 N+1 站，与两条原生 range 的 0..max 行程一致
         const box = els.rangeBox();
         if (box) {
-            const span = Math.max(1, n - 1);
-            box.style.setProperty('--a', ((aPos - 1) / span * 100) + '%');
-            box.style.setProperty('--b', ((bPos - 1) / span * 100) + '%');
+            const span = Math.max(1, (n - 1) + (sem.zeroStart ? 1 : 0));
+            const base = sem.zeroStart ? 0 : 1;
+            box.style.setProperty('--a', ((aPos - base) / span * 100) + '%');
+            box.style.setProperty('--b', ((bPos - base) / span * 100) + '%');
         }
+        lastStartPos = aPos;
+        lastEndPos = bPos;
     }
     // 重新渲染「终点」一侧：等级属性卡片（数值按终点）+ 表格高亮行 + 累计列
     function renderEndSide(levels, pos) {
@@ -676,15 +893,20 @@
             els.level().innerHTML = '<div class="item" style="grid-column:1/-1;color:var(--text-sub);">该实体无等级数据</div>';
             els.thead().innerHTML = '';
             els.tbody().innerHTML = '<tr><td style="padding:16px;color:var(--text-sub);">该实体无等级数据</td></tr>';
+            CocTool.pokedexArt.updateLevelArt(null, currentEntity, currentAbility);
             return;
         }
         const sem = sliderSemantics(levels);
         const s = els.sliderStart(), e = els.sliderEnd();
-        [s, e].forEach(inp => { inp.disabled = false; inp.min = sem.min; inp.max = sem.max; });
-        // 数字框与滑块同一套范围（type=number 自带 min/max 校验，敲超范围会被 clamp 回来）
-        [els.lvStart(), els.lvEnd()].forEach(box => { box.disabled = false; box.min = sem.min; box.max = sem.max; });
-        const fallbackEnd = Number(e.value) || sem.min;
-        const fallbackStart = Number(s.value) || sem.min;
+        // 两条原生 range 同一刻度（zeroStart 时 0..max），终点由 applyRange 夹到 ≥1，拇指位置才不会与填充错位
+        const sliderMin = sem.zeroStart ? 0 : sem.min;
+        [s, e].forEach(inp => { inp.disabled = false; inp.min = sliderMin; inp.max = sem.max; });
+        // 数字框：起点可 0，终点最小仍是 1（type=number 自带 min/max 校验）
+        els.lvStart().disabled = false; els.lvStart().min = sliderMin; els.lvStart().max = sem.max;
+        els.lvEnd().disabled = false; els.lvEnd().min = sem.min; els.lvEnd().max = sem.max;
+        const endVal = Number(e.value), startVal = Number(s.value);
+        const fallbackEnd = isFinite(endVal) ? endVal : sem.min;
+        const fallbackStart = isFinite(startVal) ? startVal : sem.min;
         let endPos = rawToPos(desiredEnd !== undefined && desiredEnd !== null ? desiredEnd : fallbackEnd, levels, sem);
         let startPos = rawToPos(desiredStart !== undefined && desiredStart !== null ? desiredStart : fallbackStart, levels, sem);
         if (startPos > endPos) startPos = endPos;   // 起点 ≤ 终点（默认两点都落在打开值上）
@@ -749,7 +971,7 @@
     }
 
     // 实体顶层自定义字段（如 stunTime 眩晕时间，非 stats/levels/元数据）注入每个 level，使 collectLevel 能取到
-    const RESERVED_TOP = ['id', 'dataId', 'name', 'description', 'base', 'category', 'spellType', 'traits', 'levels', 'abilities', 'rawId', 'en_name'];
+    const RESERVED_TOP = ['id', 'dataId', 'name', 'description', 'base', 'category', 'spellType', 'traits', 'levels', 'abilities', 'rawId', 'en_name', 'lifetime'];
     function injectTopLevelFields(entity) {
         if (!entity || !entity.levels) return;
         const top = {};
@@ -1023,11 +1245,20 @@
             const levels = curLevels();
             if (!levels.length) return;
             const sem = sliderSemantics(levels);
-            let startPos = rawToPos(Number(startInp.value) || sem.min, levels, sem);
-            let endPos = rawToPos(Number(endInp.value) || sem.min, levels, sem);
+            const sv = Number(startInp.value), ev = Number(endInp.value);
+            let startPos = rawToPos(isFinite(sv) ? sv : sem.min, levels, sem);
+            let endPos = Math.max(1, rawToPos(isFinite(ev) ? ev : sem.min, levels, sem));
             const pos = rawToPos(raw, levels, sem);
-            if (side === 'start') startPos = Math.min(pos, endPos);
-            else endPos = Math.max(pos, startPos);
+            const prevStartPos = lastStartPos, prevEndPos = lastEndPos;
+            if (prevStartPos === prevEndPos && pos < prevStartPos) {
+                // 两滑块重叠时向左拖：两个一起左移（终点最低 1 级，起点可落到 0）
+                startPos = Math.min(pos, 1);
+                endPos = Math.max(1, pos);
+            } else if (side === 'start') {
+                startPos = Math.min(pos, endPos);
+            } else {
+                endPos = Math.max(1, pos, startPos);
+            }
             writeRange(levels, startPos, endPos);
             renderEndSide(levels, endPos);
         }
@@ -1080,6 +1311,17 @@
             }
             renderLevelData(currentEntity, currentAbility, desired, desired);
         });
+
+        // 数值列字号自适应：字体异步加载完成（首次测量可能还是回退字体）、转屏/分屏/调试缩放改变列宽时重算，
+        // 防止长文案（如「野蛮人弓箭手小队」）在窄屏伸出卡片
+        if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+            document.fonts.ready.then(() => refitValueWidths(true));
+        }
+        window.addEventListener('resize', refitValueWidthsSoon);
+        if (typeof ResizeObserver === 'function') {
+            const ro = new ResizeObserver(refitValueWidthsSoon);
+            [els.basic(), els.level()].forEach(g => { if (g) ro.observe(g); });
+        }
     }
 
     init();

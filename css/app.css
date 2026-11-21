@@ -317,6 +317,12 @@
     z-index: 100;
     box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
 }
+/* 手机端软键盘弹出时隐藏底栏（core.js 给 body 加 kb-open）：避免底栏被顶到键盘上方、再吃掉剩余可视区。
+   只在手机宽度生效；桌面/平板聚焦输入框不隐藏。 */
+@media (max-width: 640px) {
+    .bottom-nav { transition: transform .15s ease, opacity .15s ease; }
+    body.kb-open .bottom-nav { transform: translateY(100%); opacity: 0; pointer-events: none; }
+}
 .bottom-nav .nav-btn {
     position: relative;
     display: flex;
@@ -784,19 +790,7 @@ html.game-font * {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 }
-/* 「升级进度」行：主行 + 第二行提示（提示始终占位，解锁后块宽不跳；对齐小程序 .dismiss-opt-stack） */
-.dismiss-opt-stack {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 0;
-}
-.dismiss-opt-main {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 34px;
-}
+/* 「升级进度」行与其余三档同一外观（2026-11-22：不再锁定，勾选即自动带上前三项） */
 .dismiss-opt input[type="checkbox"] {
     width: 16px;
     height: 16px;
@@ -804,23 +798,6 @@ html.game-font * {
     flex-shrink: 0;
     accent-color: #3b82f6;   /* 同活动区服筛选勾选（more.css 先例） */
     cursor: pointer;
-}
-/* 「升级进度」前置未满足：整行灰显（disabled 由 JS 切），提示"需先勾选前三项" */
-.dismiss-opt-hint {
-    margin-left: 24px;   /* 与勾选框右侧文字列对齐（16 + 8） */
-    padding-bottom: 4px;
-    font-size: 12px;
-    visibility: hidden;   /* 始终占位，解锁后块宽/高不跳（小程序同口径） */
-}
-.dismiss-opt-locked {
-    cursor: default;
-    opacity: .55;
-}
-.dismiss-opt-locked .dismiss-opt-hint {
-    visibility: visible;
-}
-.dismiss-opt-locked input[type="checkbox"] {
-    cursor: default;
 }
 /* 「应用到全部账号」= 操作行"更多"那支深灰蓝（次级操作色，深浅同值） */
 /* 「应用至 N → M」范围行：无外框，只有「应用至」是按钮（数字框不触发应用） */
