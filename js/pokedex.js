@@ -80,7 +80,7 @@
         { key: 'lifetime', label: '存活时间', icon: 'shijian', fmt: 'sec', group: 'basic' },
         { key: 'wallRings', label: '城墙戒指', group: 'basic' },
         { key: 'postHitRange', label: '命中后射程', group: 'basic' },
-        { key: 'rarity', label: '稀有度', icon: 'att_xyd', enum: { Common: '普通', Epic: '史诗' }, group: 'basic' },
+        { key: 'rarity', label: '稀有度', icon: 'att_xyd', enum: { Common: '普通', Epic: '史诗', Legendary: '传奇' }, group: 'basic' },
         { key: 'hero', label: '所属英雄', icon: 'hero_icon', enum: {
             'barbarian-king': '蛮王', 'archer-queen': '女王', 'grand-warden': '永王',
             'royal-champion': '闰土', 'minion-prince': '王子', 'dragon-duke': '公爵',
@@ -151,6 +151,7 @@
         { key: 'maxHpIncrease', label: '最大生命值提升', icon: 'att_Hitpoint' },
         { key: 'maxHealthIncrease', label: '最大生命提升%', icon: 'att_Hitpoint' },
         { key: 'dpsIncrease', label: '每秒伤害提升', icon: 'att_Damage' },
+        { key: 'damagePerSecond', label: '每秒伤害提升', icon: 'att_Damage' },
         { key: 'damageOverTime', label: '持续伤害', table: '持续伤害', icon: 'att_dy', group: 'level' },
         { key: 'speedDecrease', label: '速度降低%', table: '速度降低', icon: 'att_frost', group: 'level' },
         { key: 'attackRateDecrease', label: '攻速降低%', table: '攻速降低', icon: 'att_Attackspeed', group: 'level' },
@@ -189,6 +190,7 @@
         { key: 'slowDown', label: '减速', icon: 'att_frost' },
         { key: 'slowDownDuration', label: '减速持续时间', icon: 'shijian', fmt: 'dur' },
         { key: 'slowDownPercent', label: '减速百分比', icon: 'att_frost' },
+        { key: 'freezePercent', label: '减速百分比', icon: 'att_frost' },
         { key: 'stunDuration', label: '眩晕持续时间', icon: 'shijian', fmt: 'dur' },
         { key: 'abilityStunDuration', label: '眩晕持续时间', icon: 'att_xy', fmt: 'dur' },
         { key: 'numberOfAttacks', label: '攻击次数', icon: 'cishu' },
@@ -197,6 +199,7 @@
         { key: 'projectileRange', label: '弹道范围', icon: 'att_DamageRadius', fmt: 'tiles' },
         { key: 'projectileDamagePerTarget', label: '每次反弹伤害', icon: 'att_Damage' },
         { key: 'auraDps', label: '光环每秒伤害', icon: 'att_DamageRadius' },
+        { key: 'auraDamagePerSecond', label: '光环每秒伤害', icon: 'att_DamageRadius' },
         { key: 'auraDamagePerHit', label: '光环单次伤害', icon: 'att_Damage' },
         { key: 'rocketSpearRange', label: '火箭飞矛射程', icon: 'att_Range' },
         { key: 'cooldownTime', label: '冷却时间', icon: 'shijian', fmt: 'dur' },
@@ -477,22 +480,40 @@
     }
 
     // ---------- 渲染 ----------
-    // 数值列自适应：内容过长会换行 → 行高忽高忽低（拖等级滑块时卡片跳动）。
-    // 先 nowrap 逐步缩字号（最低 5px）；仍放不下才恢复换行，避免长文案压到隔壁列。
-    // 行高由 CSS 固定（.v line-height:19px），缩字号不改行高。
+    // 数值列自适应：数值区宽 = 列剩余宽、高固定（CSS 29.5px ≈ 实际 28px），只让字号/行数自适应。
+    // 分别算一行/两行能放下的最大字号，两行明显更大（>1px）才换行：一行 line-height 19px，
+    // 两行各 14.75px（总高仍 29.5px），行距/标题间距不变（用户 2026-11-22 定稿口径）。
     function fitValueWidths(root) {
         if (!root) return;
         root.querySelectorAll('.basic-text .v').forEach(v => {
             v.style.fontSize = '';
             v.style.whiteSpace = 'nowrap';
+            v.style.lineHeight = '';
+            v.style.overflowWrap = '';
+            v.querySelectorAll('.cum').forEach(c => { c.style.whiteSpace = ''; });
             let size = parseFloat(getComputedStyle(v).fontSize) || 14;
             while (size > 5 && v.scrollWidth > v.clientWidth + 0.5) {
                 size -= 0.5;
                 v.style.fontSize = size + 'px';
             }
-            if (v.scrollWidth > v.clientWidth + 0.5) {
-                v.style.whiteSpace = '';
-                v.style.fontSize = '';
+            const oneFits = v.scrollWidth <= v.clientWidth + 0.5;
+            const f1 = oneFits ? size : 5;                       // 一行能放下的最大字号
+            const f2 = Math.min(10.5, Math.floor(2 * f1 * 2) / 2); // 两行能放下的最大字号（宽度翻倍，高度上限 10.5）
+            // 两行明显更大时才换两行；否则保持一行（一行正常字号优先）
+            if (!oneFits || f2 > f1 + 1) {
+                // 数值区高度锁死 29.5px（CSS；游戏字体 zoom 0.95 下实际 28px = 两标题 38px − 标题行 10px）：
+                // 两行各 14.75px（2×14.75=29.5），两行同字号，行距/标题间距不变（用户 2026-11-22 定稿口径）
+                const targetH = 29.5;
+                v.style.whiteSpace = 'normal';
+                v.style.overflowWrap = 'anywhere';
+                v.style.lineHeight = (targetH / 2) + 'px';
+                // 累计值保持 nowrap：放不下时整段落到下一行，不从中间拆开
+                let f = Math.max(5, f2);
+                v.style.fontSize = f + 'px';
+                while (f > 5 && (v.scrollHeight > targetH + 0.5 || v.scrollWidth > v.clientWidth + 0.5)) {
+                    f -= 0.5;
+                    v.style.fontSize = f + 'px';
+                }
             }
         });
         root._fitW = root.clientWidth;   // 记录已适配宽度（容器宽度变化时才需要重算）

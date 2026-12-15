@@ -1369,3 +1369,48 @@ body.sim-pinned #category-summary-card {
 #register-captcha-refresh i { color: #3b82f6; }
 #security-upgrade-captcha-refresh { color: #1f2937; border-color: #bfdbfe; }
 #security-upgrade-captcha-refresh i { color: #3b82f6; }
+
+/* 初始页导出 JSON 引导图（云端托管）：空态显示缩略图，点击进可滚动的放大预览 */
+.empty-guide {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+    cursor: zoom-in;
+}
+.guide-preview {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(0, 0, 0, 0.92);
+}
+.guide-preview.hidden { display: none; }
+.guide-preview-scroll {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.guide-preview-scroll img {
+    display: block;
+    width: 960px;
+    max-width: none;
+}
+.guide-preview-close {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 18px;
+    line-height: 36px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 96;
+}

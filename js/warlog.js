@@ -1,5 +1,5 @@
 (function(g){'use strict';var C=g.CocTool;if(!C)return;
-var B=C.apiBase,T=C.appToken,P='warlog_cache_',D='warlog_detail_',H='clash_league_hist_',N=0,L=localStorage,LT='war';
+var B=C.apiBase,T=C.appToken,P='warlog_cache_',D='warlog_detail_',H='clash_league_hist_v3_',N=0,L=localStorage,LT='war';
 function lc(t){try{var r=L.getItem(P+t);return r?JSON.parse(r):0}catch(e){return null}}
 function sc(t,e,lt,lc){try{L.setItem(P+t,JSON.stringify({lastEndTime:lt,lastChecked:lc||Date.now(),entries:e}))}catch(e){}}
 function ldc(t,et){try{var r=L.getItem(D+t+'_'+et);return r?JSON.parse(r):0}catch(e){return null}}

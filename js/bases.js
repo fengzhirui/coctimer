@@ -390,9 +390,10 @@
         // 区服卡片配色：国服 → 蓝色（srv-cn），其余保持紫色（对应账号区服标签色 #2563eb / #7c3aed）
         var srvCls = isCn(l) ? ' srv-cn' : '';
         // has-del：右上角有垃圾桶时给标题留出右侧内边距，避免长标题压到图标下
+        var listImg = l.thumb || l.image;
         return '<div class="bc-card' + srvCls + (showDel ? ' has-del' : '') + '" data-lid="' + esc(l.id) + '">' +
             '<div class="bc-img" data-preview data-idx="' + idx + '">' +
-            (l.image ? '<img src="' + esc(l.image.indexOf('http') === 0 ? l.image : apiBase() + l.image) + '" loading="lazy" alt="">' : '<span class="bc-img-none">🏰</span>') +
+            (listImg ? '<img src="' + esc(listImg.indexOf('http') === 0 ? listImg : apiBase() + listImg) + '" loading="lazy" alt="">' : '<span class="bc-img-none">🏰</span>') +
             '<div class="bc-img-title">' + esc(l.title) + '</div>' +
             '<div class="bc-img-acts">' +
             '<button type="button" class="bc-favbtn' + (favOn ? ' on' : '') + '" data-fav data-idx="' + idx + '" aria-label="收藏">' + heartSvg(favOn) + favCntHtml(l.favs) + '</button>' +

@@ -255,6 +255,17 @@
             }
             // 与云端恢复一致的写入逻辑
             localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToRestore));
+            // 排队标记随备份恢复（无 accountQueues 的旧包不动本地队列，对齐 performCloudRestore）
+            if (dataToRestore.accountQueues && typeof dataToRestore.accountQueues === 'object') {
+                const qall = {}, sall = {};
+                Object.keys(dataToRestore.accountQueues).forEach(function (tag) {
+                    const q = dataToRestore.accountQueues[tag] || {};
+                    if (q.map && typeof q.map === 'object' && Object.keys(q.map).length) qall[tag] = q.map;
+                    if (q.sig && typeof q.sig === 'object' && Object.keys(q.sig).length) sall[tag] = q.sig;
+                });
+                try { localStorage.setItem('clash_upgrade_queue', JSON.stringify(qall)); } catch (e) {}
+                try { localStorage.setItem('clash_upgrade_queue_sig', JSON.stringify(sall)); } catch (e) {}
+            }
             if (backupData.settings || dataToRestore.settings) {
                 localStorage.setItem(SETTINGS_KEY, JSON.stringify(backupData.settings || dataToRestore.settings));
             }
@@ -372,17 +383,15 @@
         const AUTH_KEY = 'coc_cloud_auth';
         const TOKEN_KEY = 'coc_cloud_token';
         // 本机安全标记（版本号可随测试/发版递增：老 key 不删，只换新 key 即可重新触发一次流程）
-        const SECURITY_NOTICE_KEY = 'coc_security_notice_160';
         const SECURITY_VERSION_KEY = 'coc_security_v4';
         const SECURITY_REQUIRED_KEY = 'coc_security_required_v4';
 
-        // 1.5.9：安全提示未确认、服务端已明确返回“需要升级”、或改密弹窗正在打开/已打开时，
+        // 1.5.9：服务端已明确返回“需要升级”、或改密弹窗正在打开/已打开时，
         // 自动恢复/自动备份都不跑。
         // 注意：不能只凭「已登录但版本标记缺失」判断——服务端开关还没打开时，老账号仍可正常登录；
         // 弹窗打开期间的让位由 securityUpgrade.isActive() 兜住（含正在拉 config 的短窗口）。
         function securityUpgradePending() {
             try {
-                if (localStorage.getItem(SECURITY_NOTICE_KEY) !== '1') return true;
                 if (localStorage.getItem(SECURITY_REQUIRED_KEY) === '1') return true;
             } catch (e) { return false; }
             try {
@@ -988,7 +997,7 @@
         // 启动触发（5s，晚于云端检测）：开关开 + WebDAV 已配置 → 拉云端文件比对 exportDate，较新则询问后恢复
         async function maybeWebdavAutoRestore() {
             try {
-                // 1.5.9：安全提示未确认 / 改密弹窗打开期间，WebDAV 自动恢复也不在弹窗背后跑
+                // 1.5.9：改密弹窗打开期间，WebDAV 自动恢复也不在弹窗背后跑
                 if (securityUpgradePending()) return;
                 if (!webdavAutoRestoreReady()) return;
                 const filename = 'webdav_backup.json';
@@ -1085,9 +1094,15 @@
             // 偏好分片写回 settings 的 5 个按账号字段（其余设置不动）
             const prefFields = CocTool.cloudSync.PREF_FIELDS;
             const nextSettings = Object.assign({}, settings);
+            // 2026-11-23：旧云包里的 24× 偏好一律忽略——本机已做一次性重置且云端包没有重置标记时，
+            // 不把 builderBoostMode24/大餐/浓汤写回；等新版手动备份把标记与清空后的偏好传上去后再正常合并。
+            const RESET_PREF_FIELDS = ['builderBoostMode24', 'builderConsumableMode24', 'labConsumableMode24'];
+            const ignoreLegacyBoostPrefs = !!nextSettings.itemBoostResetV1
+                && !(data.globalSettings && data.globalSettings.itemBoostResetV1);
             Object.keys(data.accountPrefs || {}).forEach(function (tag) {
                 const pref = data.accountPrefs[tag] || {};
                 prefFields.forEach(function (field) {
+                    if (ignoreLegacyBoostPrefs && RESET_PREF_FIELDS.indexOf(field) >= 0) return;
                     if (!Object.prototype.hasOwnProperty.call(pref, field)) return;
                     if (!nextSettings[field] || typeof nextSettings[field] !== 'object') {
                         nextSettings[field] = {};
@@ -1103,6 +1118,19 @@
                 localStorage.setItem('clash_upgrade_settings', JSON.stringify(data.globalSettings));
             }
             CocTool.cloudSync.markRevision(revision);
+            // 排队标记随备份恢复（无 accountQueues 的旧包不动本地队列）：账号 JSON 里排队项是
+            // 「重放态」（timer>0），必须用云端队列标记覆盖本地，否则恢复后会被当成同时升级
+            //（2026-12-15 用户报障：12 个排队项恢复后一起升级）
+            if (data.accountQueues && typeof data.accountQueues === 'object') {
+                const qall = {}, sall = {};
+                Object.keys(data.accountQueues).forEach(function (tag) {
+                    const q = data.accountQueues[tag] || {};
+                    if (q.map && typeof q.map === 'object' && Object.keys(q.map).length) qall[tag] = q.map;
+                    if (q.sig && typeof q.sig === 'object' && Object.keys(q.sig).length) sall[tag] = q.sig;
+                });
+                try { localStorage.setItem('clash_upgrade_queue', JSON.stringify(qall)); } catch (e) {}
+                try { localStorage.setItem('clash_upgrade_queue_sig', JSON.stringify(sall)); } catch (e) {}
+            }
 
             var clanTags = data.clans || [];
             var addedClans = 0;
@@ -1155,8 +1183,7 @@
         // 新库还没有文档时，用本机数据自动初始化（不弹窗）。
         async function maybeAutoRestore() {
             try {
-                // 1.5.9 安全提示未确认 / 已登录未改密：不跑自动恢复（避免弹窗盖着还拉云包）
-                try { if (localStorage.getItem(SECURITY_NOTICE_KEY) !== '1') return; } catch (e) { return; }
+                // 1.5.9 已登录未改密：不跑自动恢复（避免弹窗盖着还拉云包）
                 if (securityUpgradePending()) return;
                 if (!cloudAutoRestoreEnabled()) return;
                 if (webdavAutoRestoreOn()) return; // WebDAV 自动恢复优先，云端让位（不发请求）

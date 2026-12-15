@@ -81,9 +81,39 @@
     }
 
     function setCachedWar(tag, data) {
+        var raw = JSON.stringify({ data: data, ts: Date.now() });
         try {
-            localStorage.setItem(getWarCacheKey(tag), JSON.stringify({ data: data, ts: Date.now() }));
-        } catch(e) {}
+            localStorage.setItem(getWarCacheKey(tag), raw);
+        } catch (e) {
+            // 配额满：优先清可重建的缓存（历史战报详情 / 已结束联赛战 / 统计缓存），
+            // 仍失败则清通知去重表（services.js 会按新上限重建），最后重试一次。
+            pruneCacheForQuota();
+            try { localStorage.setItem(getWarCacheKey(tag), raw); } catch (e2) {}
+        }
+    }
+
+    // localStorage 配额兜底（2026-12-13 手机卡片倒计时消失事故）：
+    // 以前 setCachedWar 静默吞掉 QuotaExceededError，列表卡片读旧缓存 → 倒计时消失、每次进详情重拉。
+    // 这里只清可重建的缓存；用户数据（账号/设置/备份）一律不动。
+    function pruneCacheForQuota() {
+        try {
+            var remove = [];
+            for (var i = 0; i < localStorage.length; i++) {
+                var k = localStorage.key(i);
+                if (!k) continue;
+                if (k.indexOf('warlog_detail_') === 0 || k.indexOf('clash_war_stats_') === 0) {
+                    remove.push(k);
+                } else if (k.indexOf('clash_league_war_') === 0) {
+                    try {
+                        var o = JSON.parse(localStorage.getItem(k));
+                        if (!o || !o.expiry || o.expiry < Date.now()) remove.push(k);
+                    } catch (e) { remove.push(k); }
+                }
+            }
+            for (var j = 0; j < remove.length; j++) localStorage.removeItem(remove[j]);
+            // 最后兜底：通知去重表可重建（最多丢一次去重，不影响日志/通知本身）
+            if (localStorage.getItem('clash_notification_merge')) localStorage.removeItem('clash_notification_merge');
+        } catch (e) {}
     }
 
     function initClan() {
@@ -945,15 +975,17 @@
     }
 
     // 结束时间标签：今天/明天/后天 HH:MM 结束（更远显示 M/D HH:MM 结束）
-    function formatEndLabel(endMs) {
+    // kind === 'prep' 时语义是「准备日结束 = 战斗日开始」，文案用「开始」（用户 2026-12-15 拍板）
+    function formatEndLabel(endMs, kind) {
         var d = new Date(endMs);
         var now = new Date();
         var dayDiff = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86400000);
         var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-        if (dayDiff === 0) return '今天 ' + hm + ' 结束';
-        if (dayDiff === 1) return '明天 ' + hm + ' 结束';
-        if (dayDiff === 2) return '后天 ' + hm + ' 结束';
-        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm + ' 结束';
+        var tail = kind === 'prep' ? ' 开始' : ' 结束';
+        if (dayDiff === 0) return '今天 ' + hm + tail;
+        if (dayDiff === 1) return '明天 ' + hm + tail;
+        if (dayDiff === 2) return '后天 ' + hm + tail;
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm + tail;
     }
 
     // 卡片最左「剩余进攻次数」角标：一次遍历算出 byClan 再逐卡填数。30s 节流——
@@ -1071,7 +1103,7 @@
                     var m = Math.floor((totalSec % 3600) / 60);
                     var s = totalSec % 60;
                     timeEl.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-                    if (endEl) { endEl.textContent = formatEndLabel(endMs); endEl.style.display = ''; }
+                    if (endEl) { endEl.textContent = formatEndLabel(endMs, state === 'preparation' ? 'prep' : 'war'); endEl.style.display = ''; }
                 } else {
                     info.style.display = 'none';
                 }
@@ -1093,7 +1125,7 @@
                         var mL = Math.floor((tsL % 3600) / 60);
                         var sL = tsL % 60;
                         timeElL.textContent = String(hL).padStart(2, '0') + ':' + String(mL).padStart(2, '0') + ':' + String(sL).padStart(2, '0');
-                        if (endElL) { endElL.textContent = formatEndLabel(ph.target); endElL.style.display = ''; }
+                        if (endElL) { endElL.textContent = formatEndLabel(ph.target, ph.kind === 'prep' ? 'prep' : 'war'); endElL.style.display = ''; }
                     } else {
                         info.style.display = 'none';
                     }

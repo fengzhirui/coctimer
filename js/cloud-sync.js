@@ -76,7 +76,7 @@ const RETRY_BASE_MS = 600;
         return prefs;
     }
 
-    /** 账号单元：账号 JSON + 该账号备注 + 该账号偏好（缺失字段省略） */
+    /** 账号单元：账号 JSON + 该账号备注 + 该账号偏好 + 排队标记（缺失字段省略） */
     function buildAccountUnit(tag) {
         const state = CocTool.state;
         const account = state.accounts && state.accounts[tag];
@@ -86,6 +86,13 @@ const RETRY_BASE_MS = 600;
         if (Object.prototype.hasOwnProperty.call(notes, tag)) unit.accountNote = notes[tag];
         const prefs = buildAccountPrefs(tag, state.settings || {});
         if (Object.keys(prefs).length) unit.prefs = prefs;
+        // 排队标记（map + sig）随单元同步：账号 JSON 里排队项是「重放态」（timer>0），没有标记恢复后
+        // 会被当成同时升级（2026-12-15 用户报障）；空 map 也显式带，服务端据此删除旧标记
+        const calc = CocTool.calc;
+        if (calc && calc.loadQueueMap) {
+            const allSigs = calc.loadQueueSigs ? calc.loadQueueSigs() : {};
+            unit.queue = { map: calc.loadQueueMap(tag), sig: allSigs[tag] || {} };
+        }
         return unit;
     }
 
@@ -93,14 +100,22 @@ const RETRY_BASE_MS = 600;
     function buildBackupData() {
         const state = CocTool.state;
         const prefs = {};
+        const queues = {};
+        const calc = CocTool.calc;
+        const allSigs = (calc && calc.loadQueueSigs) ? calc.loadQueueSigs() : {};
         Object.keys(state.accounts || {}).forEach(function (tag) {
             const p = buildAccountPrefs(tag, state.settings || {});
             if (Object.keys(p).length) prefs[tag] = p;
+            if (calc && calc.loadQueueMap) {
+                const map = calc.loadQueueMap(tag);
+                if (Object.keys(map).length) queues[tag] = { map: map, sig: allSigs[tag] || {} };
+            }
         });
         return {
             accounts: state.accounts || {},
             accountNotes: state.accountNotes || {},
             accountPrefs: prefs,
+            accountQueues: queues,
             accountOrder: state.accountOrder || [],
             currentAccount: state.currentAccount || null,
             clans: getIntlClanTags(),

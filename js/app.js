@@ -68,11 +68,21 @@
         run('未出刀提示', () => { if (CocTool.warView && CocTool.warView.updateWarAlertBtn) CocTool.warView.updateWarAlertBtn(); });
         run('图标水合', () => CocTool.svgIcons.init());
         run('时长搜索', () => CocTool.durationSearch.init());
+        run('引导图预览', () => {
+            const preview = document.getElementById('guide-preview');
+            if (!preview) return;
+            preview.addEventListener('click', function (e) {
+                if (e.target === preview
+                    || (e.target.classList && e.target.classList.contains('guide-preview-scroll'))
+                    || e.target.closest('.guide-preview-close')) {
+                    preview.classList.add('hidden');
+                }
+            });
+        });
 
         const hasAccounts = run('账号启动', () => accounts.start());
         run('设置应用', () => settings.apply());
-        // 1.5.9 账号安全提示（替换原 v2 手动备份提示）：未确认前不跑自动恢复
-        run('安全提示', () => CocTool.ui.showSecurityNotice());
+        // 1.5.9 账号安全升级：已登录且版本未升级的账号启动时直接弹改密（安全提示已于 2026-12-09 移除）
         run('安全升级', () => { if (CocTool.securityUpgrade && CocTool.securityUpgrade.maybeOpen) CocTool.securityUpgrade.maybeOpen(); });
         if (hasAccounts && servicesReady) run('后台检测', () => services.start());
         run('快捷导入', () => accounts.performAutoImport());

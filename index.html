@@ -4,20 +4,20 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/img/pwa-192x192.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/img/pwa-64x64.png">
-<script src="shim.js?v=coc-tool-web-20261121-tov8tk"></script>
+<script src="shim.js?v=coc-tool-web-20261215-tq3fv2"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.0, touch-action: manipulation">
     <title>部落小工具</title>
-    <script src="css/tailwind.min.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <link href="css/tokens.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
-    <link href="css/icons.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
-    <link href="css/app.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
-    <link href="css/help.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
-    <link href="css/more.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
-    <link href="css/clan.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
-    <link href="css/overview.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
-<link href="css/pokedex.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
-<link href="css/meta-stats.css?v=coc-tool-web-20261121-tov8tk" rel="stylesheet">
+    <script src="css/tailwind.min.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <link href="css/tokens.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
+    <link href="css/icons.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
+    <link href="css/app.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
+    <link href="css/help.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
+    <link href="css/more.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
+    <link href="css/clan.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
+    <link href="css/overview.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
+<link href="css/pokedex.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
+<link href="css/meta-stats.css?v=coc-tool-web-20261215-tq3fv2" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -83,6 +83,7 @@
                 </div>
                 <p class="text-sm text-gray-600 mb-3">请输入易于记忆的账号备注名</p>
                 <input type="text" id="note-input" class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200 text-sm" placeholder="请输入备注名...">
+                <div id="note-json-hint" class="text-red-500 text-xs mt-1 hidden">字数过多，为你的账号设置备注，如“账号1”<span id="note-json-clear" style="color:#3b82f6;text-decoration:underline;cursor:pointer;margin-left:4px;">清空</span></div>
                 <div class="mt-3 pt-3 border-t border-gray-200">
                     <p class="text-sm text-gray-500 mb-2">备注在切换栏中的显示方式</p>
                     <div class="flex gap-3">
@@ -174,6 +175,13 @@
                             <span class="text-sm text-gray-700" data-help="vibrate">震感反馈</span>
                             <label class="relative inline-flex items-center cursor-pointer">
                                 <input type="checkbox" id="vibration-toggle" class="sr-only peer">
+                                <div class="w-9 h-5 bg-gray-300 rounded-full peer peer-checked:bg-primary after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm text-gray-700" data-help="hammerJam">夯木节</span>
+                            <label class="relative inline-flex items-center cursor-pointer" style="flex-shrink: 0;">
+                                <input type="checkbox" id="hammer-jam-toggle" class="sr-only peer">
                                 <div class="w-9 h-5 bg-gray-300 rounded-full peer peer-checked:bg-primary after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
                             </label>
                         </div>
@@ -562,7 +570,7 @@
                 <div class="list-shell">
                     <div id="loading-indicator" class="flex items-center justify-center py-12"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div><span class="ml-3 text-gray-600">正在加载...</span></div>
                     <div id="error-message" class="hidden bg-red-50 border border-red-200 text-red-600 p-4 rounded-lg mb-4"></div>
-                    <div id="empty-state" class="text-center py-12 hidden"><i class="fa fa-database text-gray-300 text-5xl mb-4"></i><p class="text-gray-500">点击「导入数据」添加账号，数据将自动保存</p></div>
+                    <div id="empty-state" class="text-center py-12 hidden"><img class="empty-guide" src="https://coctool.top/game-images/guide/json-export.webp" alt="导出村庄数据"><p class="text-gray-500">前往游戏内点击设置-更多设置-以json格式导出村庄数据，回到小工具，导入数据即可解析升级进度</p></div>
                     <div id="upgrades-container" class="hidden">
                         <!-- 首组**不带 mt-2**：一级标题自己的 mb-1(4px) 与它折叠后就是 4px —— 一级标题离它的组更近；
                              其余四组用 mt-2(8px) 与上一组末卡隔开（间距口径见 DESIGN.md §4.9） -->
@@ -1919,41 +1927,56 @@
     <div id="phase-tooltip" class="phase-tooltip hidden"></div>
     <!-- 设置项说明气泡（复用 phase-tooltip 视觉，.help-tooltip 允许换行限宽） -->
     <div id="help-tooltip" class="phase-tooltip help-tooltip hidden"></div>
+    <!-- 初始页导出 JSON 引导图（云端托管；点击图片放大，可滚动查看） -->
+    <div id="guide-preview" class="guide-preview hidden">
+        <div class="guide-preview-scroll">
+            <img src="https://coctool.top/game-images/guide/json-export.webp" alt="导出村庄数据">
+        </div>
+        <button type="button" class="guide-preview-close" aria-label="关闭">✕</button>
+    </div>
 
-    <script src="js/vendor/Sortable.min.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/core.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/help-texts.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/cloud-sync.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/cloud-backup.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/security-upgrade.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/names.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/skin-names.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/home-skin-names.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/calc.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/progress.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/upgrade-notes.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/sim.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/queue.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/accounts.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/settings.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/services.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/war-view.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/clan.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/clan-league.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script src="js/warlog.js?v=coc-tool-web-20261121-tov8tk"></script>
-        <script src="js/war-stats.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script defer src="js/progress-meta-intl.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script defer src="js/progress-meta-cn.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script defer src="js/svg-icons.js?v=coc-tool-web-20261121-tov8tk"></script>
-    <script defer src="js/duration-search.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/overview.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/overview-detail.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/overview-share.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/pokedex-art.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/pokedex.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/skins.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/meta-stats.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/bases.js?v=coc-tool-web-20261121-tov8tk"></script>
-<script defer src="js/app.js?v=coc-tool-web-20261121-tov8tk"></script>
+    <script src="js/vendor/Sortable.min.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/core.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/help-texts.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/cloud-sync.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/cloud-backup.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/security-upgrade.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/names.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/skin-names.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/home-skin-names.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/obstacle-deco-names.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/cosmetic-names.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/calc.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/progress.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/upgrade-notes.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/sim.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/queue.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/accounts.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/settings.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/services.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/war-view.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/clan.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/clan-league.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script src="js/warlog.js?v=coc-tool-web-20261215-tq3fv2"></script>
+        <script src="js/war-stats.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script defer src="js/progress-meta-intl.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script defer src="js/progress-meta-cn.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script defer src="js/svg-icons.js?v=coc-tool-web-20261215-tq3fv2"></script>
+    <script defer src="js/duration-search.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview-detail-tables.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview-detail-calc.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview-detail-render.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview-progress-modal.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview-detail-home.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview-detail-night.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview-detail.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/overview-share.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/pokedex-art.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/pokedex.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/skins.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/meta-stats.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/bases.js?v=coc-tool-web-20261215-tq3fv2"></script>
+<script defer src="js/app.js?v=coc-tool-web-20261215-tq3fv2"></script>
 </body>
 </html>

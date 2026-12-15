@@ -2,7 +2,7 @@
  * security-upgrade.js — 1.5.9 账号安全升级弹窗（2026-11-15）
  *
  * 流程：旧密码（登录）→ 本机数据核对 + 人机验证 + 新密码 → 服务端 /security/upgrade。
- * 只在安全提示弹窗确认后 / 登录返回 security_upgrade_required 时打开；未登录用户不弹。
+ * 只在登录返回 security_upgrade_required 时 / 已登录未升级账号启动时打开；未登录用户不弹。
  * 成功后写 coc_cloud_token / coc_cloud_auth / coc_security_v4，reload 让正常启动流程接管。
  */
 (function () {
@@ -13,7 +13,6 @@
     var CAPTCHA_API = 'https://coctool.top/api/captcha/get';
     var AUTH_KEY = 'coc_cloud_auth';
     var TOKEN_KEY = 'coc_cloud_token';
-    var NOTICE_KEY = 'coc_security_notice_160';
     var VERSION_KEY = 'coc_security_v4';
     var REQUIRED_KEY = 'coc_security_required_v4';
 
@@ -367,7 +366,6 @@
 
     function maybeOpen() {
         try {
-            if (localStorage.getItem(NOTICE_KEY) !== '1') return false;
             var auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
             if (!auth || !auth.email) return false;
             if (localStorage.getItem(VERSION_KEY) === '1') return false;

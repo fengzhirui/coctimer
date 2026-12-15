@@ -359,22 +359,29 @@ let initialized = false;
 
     // ========== 左右滑动切换账号 ==========
     // 自研手势（Swiper 方案已回退——真机 WebView 多页克隆卡手；touchend 判定零开销）
+    // 监听的区域口径对齐皮肤页（skins.js 绑撑满的内容容器 .sk-body）：首页内容容器 #home-shell
+    // 只到内容高度，列表短时下方空白（body 剩余高度）不在元素内，绑 #main-display-area 会出现
+    // 「不在有内容的地方滑就没反应」。故改绑 document，touchend 时判首页是否在前台 +
+    // 详情页未打开（详情页 fixed 覆盖但首页仍可见，滑动归属详情页自己）。
     function initSwipeGesture() {
         let startX = 0, startY = 0;
         const SWIPE_THRESHOLD = 50, ANGLE_THRESHOLD = 1.5;
 
-        mainDisplayArea.addEventListener('touchstart', (e) => {
+        document.addEventListener('touchstart', (e) => {
             if (e.touches.length === 1) { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }
         }, { passive: true });
 
-        mainDisplayArea.addEventListener('touchend', (e) => {
+        document.addEventListener('touchend', (e) => {
             if (CocTool.features.progress && CocTool.features.progress.simActive && CocTool.features.progress.simActive()) return;   // 推演中禁用左右滑切号
+            if (!mainDisplayArea || !mainDisplayArea.offsetParent) return;   // 首页不在前台（其他底部 tab）
+            const detailPage = document.getElementById('overview-detail-page');
+            if (detailPage && detailPage.style.display !== 'none' && getComputedStyle(detailPage).display !== 'none') return;   // 账号详情页打开
             if (e.changedTouches.length === 1 && accountOrder.length > 1 && state.currentAccount) {
                 const endX = e.changedTouches[0].clientX, endY = e.changedTouches[0].clientY;
                 const dx = endX - startX, dy = endY - startY;
                 if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * ANGLE_THRESHOLD) {
                     const target = e.target;
-                    if (target && target.closest('#tab-container')) return;
+                    if (target && target.closest && target.closest('#tab-container')) return;   // target 可能是 document（合成事件），closest 防御
                     const currentIndex = accountOrder.indexOf(state.currentAccount);
                     if (currentIndex === -1) return;
                     if (dx > 0) { if (currentIndex > 0) { switchAccount(accountOrder[currentIndex - 1]); if (settings.vibrate !== false) CocTool.platform.call('vibrate', 40); } }
@@ -503,7 +510,7 @@ let initialized = false;
         if (remaining.length) switchAccount(remaining[0]);
         else {
             state.currentAccount = null;
-            showEmptyState('暂无账号，点击「导入数据」添加');
+            showEmptyState('前往游戏内点击设置-更多设置-以json格式导出村庄数据，回到小工具，导入数据即可解析升级进度');
             const root = getActiveSlide();
             const infoDiv = root.querySelector('#data-info');
             const uc = root.querySelector('#upgrades-container');
@@ -528,14 +535,27 @@ let initialized = false;
     function setAccountNote(accountTag) {
         const modal = document.getElementById('note-modal');
         const input = document.getElementById('note-input');
+        const hint = document.getElementById('note-json-hint');
+        // 误贴 JSON 的屏障：备注超过 100 字基本就是整段导出 JSON，红字提示并禁止保存
+        const syncHint = () => {
+            const tooLong = input.value.trim().length > 100;
+            if (hint) hint.classList.toggle('hidden', !tooLong);
+            return tooLong;
+        };
         input.value = accountNotes[accountTag] || '';
         // 恢复已保存的显示模式
         const radios = modal.querySelectorAll('.note-display-radio');
         const savedMode = settings.noteDisplayMode && settings.noteDisplayMode[accountTag];
         radios.forEach(r => r.checked = r.value === (savedMode || 'full'));
         modal.classList.remove('hidden');
+        syncHint();
         input.focus();
+        input.oninput = syncHint;
+        // 红字里的「清空」：点一下直接清掉误贴的内容（同步收起提示）
+        const clearBtn = document.getElementById('note-json-clear');
+        if (clearBtn) clearBtn.onclick = () => { input.value = ''; syncHint(); input.focus(); };
         const save = () => {
+            if (syncHint()) { input.focus(); return; }   // 误贴 JSON：只提示，不保存
             const val = input.value.trim();
             if (val) accountNotes[accountTag] = val;
             else delete accountNotes[accountTag];
@@ -550,6 +570,11 @@ let initialized = false;
             if (state.currentAccount === accountTag) updateDataInfo(accounts[accountTag]);
             saveToLocalStorage();
             modal.classList.add('hidden');
+            // 备注保存即同步该账号单元到云端（账号 JSON + 备注 + 偏好，2026-12-15 用户要求）：
+            // 未登录/待安全升级时静默跳过；成功回执 Toast「云端备份已更新」，失败走既有提示
+            if (CocTool.features.cloudBackup && CocTool.features.cloudBackup.autoCloudBackup) {
+                CocTool.features.cloudBackup.autoCloudBackup(accountTag);
+            }
         };
         document.getElementById('note-cancel-btn').onclick = () => modal.classList.add('hidden');
         document.getElementById('note-save-btn').onclick = save;
@@ -576,7 +601,15 @@ let initialized = false;
         const uc = root.querySelector('#upgrades-container');
         const ub = root.querySelector('#upgrades-count-badge');
         const li = root.querySelector('#loading-indicator');
-        if (es) { es.innerHTML = `<i class="fa fa-info-circle text-gray-300 text-5xl mb-4"></i><p class="text-gray-500">${msg}</p>`; es.classList.remove('hidden'); }
+        if (es) {
+            es.innerHTML = `<img class="empty-guide" src="https://coctool.top/game-images/guide/json-export.webp" alt="导出村庄数据"><p class="text-gray-500">${msg}</p>`;
+            const guide = es.querySelector('.empty-guide');
+            if (guide) guide.onclick = function () {
+                const preview = document.getElementById('guide-preview');
+                if (preview) preview.classList.remove('hidden');
+            };
+            es.classList.remove('hidden');
+        }
         if (uc) uc.classList.add('hidden');
         if (ub) ub.classList.add('hidden');
         if (li) li.classList.add('hidden');
@@ -963,7 +996,7 @@ let initialized = false;
             else switchAccount(accountOrder[0]);
             return true;
         }
-        showEmptyState('点击「导入数据」添加账号，数据将永久保存');
+        showEmptyState('前往游戏内点击设置-更多设置-以json格式导出村庄数据，回到小工具，导入数据即可解析升级进度');
         accountActionsDiv.classList.add('hidden');
         const infoDiv = getActiveSlide().querySelector('#data-info');
         if (infoDiv) infoDiv.classList.add('hidden');

@@ -758,6 +758,7 @@
         }
         .ov-icon-wrap:has(> .ov-eq-epic) { background: radial-gradient(circle, #dfbeff, #af51df); }
         .ov-icon-wrap:has(> .ov-eq-common) { background: radial-gradient(circle, #b8f9ff, #3999d6); }
+        .ov-icon-wrap:has(> .ov-eq-legendary) { background: radial-gradient(circle, rgb(255, 218, 79), rgb(240, 141, 39)); }
         .ov-level-badge {
             position: absolute;
             bottom: 0;

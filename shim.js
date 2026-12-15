@@ -110,9 +110,82 @@
         }, true);
     }
 
-    // 5. ICP 备案号页脚（备案合规，仅网页版）：底部导航栏加高 14px（56→70，body pb-20=80px
-    //    避让仍有 10px 富余），备案号以小字常驻导航栏底部，点击跳工信部备案系统；
-    //    文字色继承导航栏并降透明度，明暗两主题自动适配。
+    // 5.4 是否处于 B站/玩具环境：用于隐藏备案号（备案号只属于 coctool.top 主站）
+    //     与空账号示例账号。正式发布后的 Toy 顶部没有平台浮层，不需要顶部让位。
+    //     玩具页真实结构：www.bilibili.com 外壳 → www.bilibilitoy.com iframe（我们的页面），
+    //     iframe 带 referrerpolicy=no-referrer，所以还要认域名与 ancestorOrigins。
+    function isBiliEnv() {
+        var ua = navigator.userAgent || '';
+        if (/bili/i.test(ua)) return true;
+        if (/(^|\.)bilibili\.com$/i.test(location.hostname)) return true;
+        if (/(^|\.)bilibilitoy\.com$/i.test(location.hostname)) return true;
+        if (window.self !== window.top) {
+            if (/bilibili/i.test(document.referrer || '')) return true;
+            try {
+                for (var i = 0; i < location.ancestorOrigins.length; i++) {
+                    if (/bilibili/i.test(location.ancestorOrigins[i])) return true;
+                }
+            } catch (e) {}
+        }
+        return false;
+    }
+
+    // 空账号示例（仅 B站/玩具环境）：审核/新用户点一下即可看到完整界面；普通网页不显示
+    function setupToyDemo() {
+        var es = document.getElementById('empty-state');
+        if (!es) return;
+        function inject() {
+            if (!es || es.querySelector('#toy-demo-btn')) return;
+            var wrap = document.createElement('div');
+            wrap.id = 'toy-demo-wrap';
+            wrap.style.cssText = 'margin-top:18px;';
+            var btn = document.createElement('button');
+            btn.id = 'toy-demo-btn';
+            btn.type = 'button';
+            btn.textContent = '查看示例账号';
+            btn.style.cssText = 'border:none;background:#7c3aed;color:#fff;border-radius:10px;' +
+                'padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;' +
+                'box-shadow:0 6px 16px rgba(124,58,237,.35);';
+            btn.onclick = function () {
+                if (btn.disabled) return;
+                btn.disabled = true;
+                btn.textContent = '正在加载示例…';
+                fetch('toy-demo.json', { cache: 'no-store' }).then(function (r) {
+                    if (!r.ok) throw new Error('http ' + r.status);
+                    return r.json();
+                }).then(function (d) {
+                    d.tag = '#DEMO';
+                    d._server = 'intl';
+                    d.timestamp = Math.floor(Date.now() / 1000);
+                    var store = {
+                        accounts: {},
+                        accountNotes: {},
+                        accountOrder: ['#DEMO'],
+                        currentAccount: '#DEMO',
+                        version: 5
+                    };
+                    store.accounts['#DEMO'] = d;
+                    store.accountNotes['#DEMO'] = '示例账号';
+                    localStorage.setItem('clash_upgrade_assistant_v3_fixed', JSON.stringify(store));
+                    location.reload();
+                }).catch(function () {
+                    btn.disabled = false;
+                    btn.textContent = '查看示例账号';
+                    var toast = window.CocTool && window.CocTool.ui && window.CocTool.ui.showToast;
+                    if (toast) toast('示例加载失败，请稍后重试', 2000);
+                });
+            };
+            var tip = document.createElement('p');
+            tip.textContent = '无需导入，直接体验完整功能';
+            tip.style.cssText = 'margin-top:10px;font-size:12px;color:#9ca3af;';
+            wrap.appendChild(btn);
+            wrap.appendChild(tip);
+            es.appendChild(wrap);
+        }
+        inject();
+        if (window.MutationObserver) new MutationObserver(inject).observe(es, { childList: true });
+    }
+
     function setupIcpFooter() {
         var nav = document.getElementById('bottom-nav');
         if (!nav || document.getElementById('icp-footer')) return;
@@ -158,7 +231,10 @@
 
         setupDownloadLinks();
         setupForceReload();
-        setupIcpFooter();
+        var biliEnv = isBiliEnv();
+        // B站/玩具环境：不显示备案号，空账号给示例入口
+        if (!biliEnv) setupIcpFooter();
+        else setupToyDemo();
         registerSW();
     }
 

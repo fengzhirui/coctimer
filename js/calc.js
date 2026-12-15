@@ -560,23 +560,26 @@
         // 24× 形态是国服专属：国际服账号锁死基础倍率（药水 10× / 大餐 2× / 浓汤 4×），
         // 即使旧设置里残留 24× 标记也不生效（UI 侧也禁止切换）。
         const cn24 = isCnAccount(data);
+        // 夯木节开关（2026-11-23）：关闭时大餐/浓汤固定 2×/4×，24× 标记不采纳且 UI 不可点；
+        // 工人药水不受该开关控制（仍按账号 10×/24× 切换）。
+        const hammerJam = !!settings.hammerJam;
         if (["buildings", "heroes", "traps", "guardians"].includes(category)) {
             const is24 = cn24 && settings.builderBoostMode24 && settings.builderBoostMode24[data.tag];
-            const consumable24 = cn24 && settings.builderConsumableMode24 && settings.builderConsumableMode24[data.tag];
+            const consumable24 = cn24 && hammerJam && settings.builderConsumableMode24 && settings.builderConsumableMode24[data.tag];
             return [
                 boosts.builder_boost ? { duration: boosts.builder_boost, mult: is24 ? 24 : 10 } : null,
                 boosts.builder_consumable ? { duration: boosts.builder_consumable, mult: consumable24 ? 24 : 2 } : null
             ];
         }
         if (["units", "siege_machines", "spells"].includes(category)) {
-            const labConsumable24 = cn24 && settings.labConsumableMode24 && settings.labConsumableMode24[data.tag];
+            const labConsumable24 = cn24 && hammerJam && settings.labConsumableMode24 && settings.labConsumableMode24[data.tag];
             return [
                 boosts.lab_boost ? { duration: boosts.lab_boost, mult: 24 } : null,
                 boosts.lab_consumable ? { duration: boosts.lab_consumable, mult: labConsumable24 ? 24 : 4 } : null
             ];
         }
         if (category === "pets") {
-            const labConsumable24 = cn24 && settings.labConsumableMode24 && settings.labConsumableMode24[data.tag];
+            const labConsumable24 = cn24 && hammerJam && settings.labConsumableMode24 && settings.labConsumableMode24[data.tag];
             return [
                 boosts.pet_boost ? { duration: boosts.pet_boost, mult: 24 } : null,
                 boosts.lab_consumable ? { duration: boosts.lab_consumable, mult: labConsumable24 ? 24 : 4 } : null
@@ -1551,6 +1554,8 @@
         simulateQueue,
         loadQueueMap,
         saveQueueMap,
+        loadQueueSigs,
+        saveQueueSigs,
         getQueueBaseDuration,
         MINT_DATA,
         getMintList,

@@ -97,6 +97,7 @@
     const chestDetectToggle = document.getElementById('chest-detect-toggle');
     const autoImportToggle = document.getElementById('auto-import-toggle');
     const replaceClipboardToggle = document.getElementById('replace-clipboard-toggle');
+    const hammerJamToggle = document.getElementById('hammer-jam-toggle');
     const advanceNotifyBtn = document.getElementById('advance-notify-btn');
     const sleepTimeBtn = document.getElementById('sleep-time-btn');
     const sleepModal = document.getElementById('sleep-modal');
@@ -114,6 +115,7 @@
         if (stEl) stEl.checked = settings.stealthMode;
         const vibrateEl = document.getElementById('vibration-toggle');
         if (vibrateEl) vibrateEl.checked = settings.vibrate !== false;
+        if (hammerJamToggle) hammerJamToggle.checked = settings.hammerJam === true;
         advanceNotifyBtn.className = settings.advanceNotify
             ? 'px-3 py-1 rounded-lg transition-all duration-200 text-xs bg-blue-500 text-white'
             : 'px-3 py-1 rounded-lg transition-all duration-200 text-xs bg-gray-300 text-gray-500';
@@ -373,6 +375,17 @@
 
         // ===== 更新日志（静态数据，倒序=最新在上；条目为数组时表示上一条目的子项） =====
         const UPDATE_LOG = [
+            ['1.6.2', '26.12.15', [
+                '图鉴更新，同步暴雪战斧等新内容',
+                '备注防错以及优化同步逻辑',
+                '联赛结果统计修正',
+                '新增12月格林童话皮肤',
+                '修正部分图鉴数据',
+                '部落存储优化',
+                '新增空态引导图',
+                '新增夯木节控制开关（国服）',
+                '其余多项功能优化'
+            ]],
             ['1.6.1', '26.11.22', [
                 '图鉴新增展示图和等级图',
                 '图鉴数据大规模补齐校正',
@@ -774,6 +787,15 @@
             vibrateToggle.addEventListener('change', () => {
                 settings.vibrate = vibrateToggle.checked;
                 saveSettings();
+            });
+        }
+        if (hammerJamToggle) {
+            hammerJamToggle.addEventListener('change', () => {
+                settings.hammerJam = hammerJamToggle.checked;
+                saveSettings();
+                // 倍率影响完成时间：立即重渲染卡片 + 重调度通知
+                refreshCurrentAccountDisplay();
+                pushSchedule();
             });
         }
         settingsBtn.addEventListener('click', showSettingsModal);

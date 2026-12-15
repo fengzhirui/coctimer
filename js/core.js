@@ -6,6 +6,8 @@
 
     const STORAGE_KEY = 'clash_upgrade_assistant_v3_fixed';
     const SETTINGS_KEY = 'clash_upgrade_settings';
+    // 道具倍率一次性重置标记（独立键，不依赖 settings 是否及时落盘）
+    const ITEM_BOOST_RESET_KEY = 'clash_item_boost_reset_v1';
     const DEFAULT_SETTINGS = Object.freeze({
         dataInfoExpanded: true,
         chestDetect: true,
@@ -38,6 +40,8 @@
         notifyClanwar: true,
         notifyLeague: true,
         quickImportMode: 'clipboard',
+        // 夯木节：开启后大餐/浓汤可逐个切 24×；关闭时固定 2×/4× 且不可点（2026-11-23）
+        hammerJam: false,
         dismissedUpdateVersion: 0
     });
 
@@ -124,6 +128,10 @@
         try {
             const raw = localStorage.getItem(SETTINGS_KEY);
             if (!raw) {
+                // 新装也要写重置标记，否则用户在新装里刚切的 24× 会被下一次启动的一次性迁移清掉
+                state.settings.itemBoostResetV1 = true;
+                try { localStorage.setItem(ITEM_BOOST_RESET_KEY, '1'); } catch (e) {}
+                saveSettings();
                 return state.settings;
             }
             const loaded = { ...createSettingsDefaults(true), ...JSON.parse(raw) };
@@ -138,7 +146,20 @@
                 loaded.autoImport = true;
                 loaded.autoImportMigrated = true;
             }
+            // 道具倍率一次性重置（2026-11-23）：无视旧版按账号记的 24× 偏好，全部恢复默认（10×/2×/4×）。
+            // 用独立 localStorage 标记，避免“设置还没落盘就重启”导致刚切的倍率又被清一次。
+            let resetBoostPrefs = false;
+            try { resetBoostPrefs = localStorage.getItem(ITEM_BOOST_RESET_KEY) !== '1'; } catch (e) { resetBoostPrefs = true; }
+            if (resetBoostPrefs) {
+                loaded.builderBoostMode24 = {};
+                loaded.builderConsumableMode24 = {};
+                loaded.labConsumableMode24 = {};
+                try { localStorage.setItem(ITEM_BOOST_RESET_KEY, '1'); } catch (e) {}
+            }
+            // 无论是否刚重置，都带上云包识别标记（旧云包里的 24× 偏好据此忽略）
+            loaded.itemBoostResetV1 = true;
             replaceObject(state.settings, loaded);
+            if (resetBoostPrefs) saveSettings();
         } catch (error) {
             replaceObject(state.settings, createSettingsDefaults(true));
             console.error('读取设置失败，保留原始数据并使用默认设置', error);
@@ -471,77 +492,6 @@
         }
     }
 
-    // 1.5.9 账号安全提示（2026-11-15）：替换原来的 v2 手动备份提示。
-    // 新 key 不能复用 coc_v2_notice_acked，否则老用户看不到新提示。
-    const SECURITY_NOTICE_KEY = 'coc_security_notice_160';
-    const SECURITY_VERSION_KEY = 'coc_security_v4';
-    function securityUpgradePending() {
-        try {
-            if (!localStorage.getItem('coc_cloud_auth')) return false;
-            return localStorage.getItem(SECURITY_VERSION_KEY) !== '1';
-        } catch (e) { return false; }
-    }
-    function showSecurityNotice() {
-        try {
-            if (localStorage.getItem(SECURITY_NOTICE_KEY) === '1') return;
-        } catch (e) { return; }
-        var noticeAuth = null;
-        try { noticeAuth = JSON.parse(localStorage.getItem('coc_cloud_auth') || 'null'); } catch (e) {}
-        var hasAuth = !!(noticeAuth && noticeAuth.email);
-        showConfirm({
-            title: '账号安全提示',
-            text: '2026 年 11 月 13 日，小工具服务器遭到恶意攻击。具体情况可以前往作者 B 站最新视频了解：<a href="https://www.bilibili.com/video/BV1jWsV6hEsf/" data-security-video="1" style="color:#3b82f6;text-decoration:underline;">点击跳转</a><br><br>' +
-                '对方使用从其他渠道泄露的邮箱和密码组合，批量尝试登录小工具账号（也就是“撞库”），目前已确认部分用户的账号密码被破译。<br><br>' +
-                '这不是小工具数据库被拖库；但被破译的账号可能被用来继续攻击小工具，也可能登录你的云备份。请所有注册过账号的用户尽快修改密码；如果你在其他网站也用了同一个密码，请一并修改。<br><br>' +
-                '小工具不会向你索要密码，改密只在 App 或网页内进行。<br><br>' +
-                (hasAuth
-                    ? '点「我知道了」后：进入账号验证流程，需要升级时再设置新密码。'
-                    : '点「登录并升级」登录账号并完成验证；也可以选择「仅使用本地功能」。'),
-            confirmText: hasAuth ? '我知道了' : '登录并升级',
-            cancelText: '仅使用本地功能',
-            hideCancel: hasAuth,
-            noOutsideClose: true,
-            blocking: true,
-            scroll: true,
-            onConfirm: function () {
-                try { localStorage.setItem(SECURITY_NOTICE_KEY, '1'); } catch (e) {}
-                // 未登录：引导去登录；登录返回 security_upgrade_required 时由登录分支弹改密
-                if (!hasAuth) {
-                    var svc = CocTool.features && CocTool.features.services;
-                    if (svc && svc.openCloudLogin) {
-                        try { svc.openCloudLogin(); } catch (e) {}
-                    }
-                    return;
-                }
-                // 已登录但还没完成安全升级：本次只进改密，不跑自动恢复。
-                // 弹窗打不开（服务端开关未开 / 配置拉取失败）也直接结束——绝不能回退到自动恢复，
-                // 否则用户会在改密前被云包覆盖（2026-11-15 真机反馈）。
-                if (securityUpgradePending()) {
-                    if (CocTool.securityUpgrade && CocTool.securityUpgrade.open) {
-                        try { CocTool.securityUpgrade.open({ email: noticeAuth.email }); } catch (e) {}
-                    }
-                    return;
-                }
-                var svc2 = CocTool.features && CocTool.features.services;
-                if (svc2 && svc2.maybeAutoRestore) {
-                    try { svc2.maybeAutoRestore(); } catch (e) {}
-                }
-            },
-            onCancel: function () {
-                // 未登录用户选择「仅使用本地功能」：记录已读，不再重复弹
-                try { localStorage.setItem(SECURITY_NOTICE_KEY, '1'); } catch (e) {}
-            }
-        });
-        setTimeout(function () {
-            var link = document.querySelector('[data-security-video]');
-            if (!link) return;
-            link.addEventListener('click', function (e) {
-                e.preventDefault();
-                openExternal(link.getAttribute('href'));
-            });
-        }, 0);
-    }
-
     // ===== 滚轮选择器（老虎机式，供睡眠时间设置/星标校准等复用；样式类 .picker-* 在 app.css） =====
     function initScrollPicker(column, values) {
         const scroll = column.querySelector('.picker-scroll');
@@ -643,7 +593,7 @@
         setTimeout(function () { document.addEventListener('click', helpTipOnDocClick); }, 10);
         document.addEventListener('scroll', hideHelpTip, { passive: true });
     }
-    CocTool.ui = Object.freeze({ showToast, showConfirm, closeConfirm, showSecurityNotice, initScrollPicker, updatePickerActive, scrollPickerTo, getPickerValue, placeTooltip, showHelpTip, hideHelpTip });
+    CocTool.ui = Object.freeze({ showToast, showConfirm, closeConfirm, initScrollPicker, updatePickerActive, scrollPickerTo, getPickerValue, placeTooltip, showHelpTip, hideHelpTip });
 
     let navigationBound = false;
 
@@ -844,6 +794,12 @@
                 (!detailPage || detailPage.style.display === 'none')) {
                 CocTool.features.overview.init();
             }
+        } catch (e) {}
+        try {
+            // 回前台立即对齐一次倒计时/完成时刻文案（「今天/明天」是相对当前日期的变量；后台期间
+            // 定时器被节流，单账号用户不切号就会一直停在「明天」，2026-12-15 用户报障）
+            var prog = CocTool.features && CocTool.features.progress;
+            if (prog && prog.tick) prog.tick();
         } catch (e) {}
         try {
             var svc = CocTool.features && CocTool.features.services;

@@ -143,18 +143,20 @@ html.dark #pokedex-detail-page {
     background: var(--td-inset-bg);
     opacity: .55;
 }
-#pokedex-detail-page .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+#pokedex-detail-page .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 #pokedex-detail-page .grid .item { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; min-width: 0; }
 #pokedex-detail-page .grid .item .k { color: var(--text-sub); flex-shrink: 0; }
 #pokedex-detail-page .grid .item .v { font-weight: 500; text-align: right; }
 /* 基本属性项：图标 + 两行文字（标签小字/数值大字加粗），图标高度与右侧两行文字等高 */
 #pokedex-detail-page .grid .basic-item { align-items: center; justify-content: flex-start; gap: 8px; }
 #pokedex-detail-page .grid .basic-item .basic-icon { width: 20px; height: 20px; object-fit: contain; flex-shrink: 0; }
-#pokedex-detail-page .grid .basic-item .basic-text { display: flex; flex-direction: column; justify-content: center; line-height: 1.35; min-width: 0; }
+#pokedex-detail-page .grid .basic-item .basic-text { display: flex; flex-direction: column; justify-content: center; line-height: 1.35; min-width: 0; flex: 1 1 0; }
 /* 累计升级时间/花费（账号等级→滑块目标等级的区间总和，蓝色） */
 #pokedex-detail-page .basic-text .cum { color: var(--accent); font-weight: 600; margin-left: 8px; white-space: nowrap; }
-#pokedex-detail-page .grid .basic-item .basic-text .k { font-size: 8px; }
-#pokedex-detail-page .grid .basic-item .basic-text .v { font-size: 14px; font-weight: 700; text-align: left; line-height: 19px; }
+#pokedex-detail-page .grid .basic-item .basic-text .k { font-size: 8px; line-height: 10.5px; }
+/* 数值区：宽 = 列内图标后的剩余宽；高 = 两标题之间（实际 38px，游戏字体 zoom 0.95 下 CSS 40px）减标题行 10.5px = 29.5px。
+   宽高锁死，只允许字号/行数自适应：一行 line-height 19px，两行各 14.75px（总高仍 29.5px）。 */
+#pokedex-detail-page .grid .basic-item .basic-text .v { font-size: 14px; font-weight: 700; text-align: left; line-height: 19px; height: 29.5px; }
 /* 等级区间：上行两组「− 等级输入框 ＋」（左起点 / 右终点，不写文字标签），下行双滑块 */
 #pokedex-detail-page .lv-ends { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 #pokedex-detail-page .lv-end { display: flex; align-items: center; gap: 4px; }

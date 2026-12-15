@@ -52,10 +52,23 @@
         var MERGE_KEY_STORAGE = 'clash_notification_merge';
         var MAX_MEM = 2000;
         var MAX_DISK = 1000;
+        // 会话级去重键上限（2026-12-13 手机配额事故）：该键只存 Object.keys、无上限，
+        // 长期运行可涨到 3 万条 / 160 万字符，把 localStorage 撑满后所有缓存写入静默失败
+        // （表现为部落卡片倒计时消失、每次点进详情都重新请求）。保留最近 1000 条足够去重，
+        // 更老的条目丢失最多导致一次重复日志。
+        var MAX_MERGE_KEYS = 1000;
         var logs = [];
         var idSeq = 0;
         var persistTimer = null;
         var lastMerge = Object.create(null);
+
+        function trimMergeKeys() {
+            var keys = Object.keys(lastMerge);
+            if (keys.length <= MAX_MERGE_KEYS) return false;
+            var drop = keys.length - MAX_MERGE_KEYS;
+            for (var i = 0; i < drop; i++) delete lastMerge[keys[i]];
+            return true;
+        }
 
         function load() {
             try {
@@ -71,6 +84,7 @@
                 if (mergeRaw) {
                     var keys = JSON.parse(mergeRaw);
                     for (var i = 0; i < keys.length; i++) lastMerge[keys[i]] = Date.now();
+                    if (trimMergeKeys()) persistMergeKeys();
                 }
             } catch(e) {}
         }
@@ -79,6 +93,7 @@
             try { localStorage.setItem(LOG_KEY, JSON.stringify(slice)); } catch(e) {}
         }
         function persistMergeKeys() {
+            trimMergeKeys();
             try { localStorage.setItem(MERGE_KEY_STORAGE, JSON.stringify(Object.keys(lastMerge))); } catch(e) {}
         }
         function schedulePersist() {
@@ -156,6 +171,7 @@
                         return;
                     }
                     lastMerge[mergeKey] = now;
+                    trimMergeKeys();
                 }
                 var entry = { id: ++idSeq, ts: now, type: type, detail: detail || '' };
                 if (account) entry.account = account;

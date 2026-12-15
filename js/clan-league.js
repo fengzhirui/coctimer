@@ -951,6 +951,10 @@
     // 摧毁率保留 2 位小数（函数名沿用历史命名 rd1；显示端统一走 calc.formatPercent）
     function rd1(v) { return Math.round((v || 0) * 100) / 100; }
 
+    // CWL 排名总星 = 逐轮原始星数 + 每场胜利奖励 10 星（用户 2026-12-09 口径）。
+    // 进行中的战斗（inWar）等结算后才加奖励，避免临时领先的星星提前进排名；逐轮格子仍显示原始星数。
+    var CWL_WIN_STARS = 10;
+
     function aggregateWar(wd, dayIdx, clanTag, cm, members) {
         for (var s = 0; s < 2; s++) {
             var side = s === 0 ? 'clan' : 'opponent';
@@ -962,7 +966,7 @@
             if (ms > os) r = 'win'; else if (ms < os) r = 'lose'; else if (md > od) r = 'win'; else if (md < od) r = 'lose';
             if (!cm[c.tag]) cm[c.tag] = { tag: c.tag, name: c.name || c.tag, badgeUrls: c.badgeUrls || null, totalStars: 0, totalDest: 0, wins: 0, losses: 0, ties: 0, rounds: [null, null, null, null, null, null, null] };
             var row = cm[c.tag];
-            row.totalStars += ms; row.totalDest += md;
+            row.totalStars += ms + (r === 'win' && wd.state !== 'inWar' ? CWL_WIN_STARS : 0); row.totalDest += md;
             if (r === 'win') row.wins++; else if (r === 'lose') row.losses++; else row.ties++;
             row.rounds[dayIdx] = { oppTag: o ? o.tag : '', oppName: o ? (o.name || '') : '', oppBadge: (o && o.badgeUrls && o.badgeUrls.medium) || '', stars: ms, dest: rd1(md), oppStars: os, oppDest: rd1(od), result: r };
             // 本部成员逐轮明细（联赛每人每场 1 刀，取星数最高的一刀；在册未出刀 stars:-1 → 前端红色 na 块）

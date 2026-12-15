@@ -709,13 +709,22 @@
         const now = Date.now() / 1000;
         let queueRefresh = false;
         document.querySelectorAll('.upgrade-card').forEach(card => {
+            const completionTs = parseFloat(card.getAttribute('data-completion'));
+            // 完成时刻文案（今天/明天/后天 HH:MM）是相对当前日期的变量：每秒对齐一次，
+            // 跨天（后台挂到第二天/单账号不切号）也会自动从「明天」变「今天」（2026-12-15 用户报障）
+            if (!isNaN(completionTs)) {
+                const doneEl = card.querySelector('.card-done-time');
+                if (doneEl) {
+                    const fmtDone = (card.getAttribute('data-queued') === '1' ? '预计 ' : '') + calc.formatDoneTime(completionTs);
+                    if (doneEl.textContent !== fmtDone) doneEl.textContent = fmtDone;
+                }
+            }
             // 排队中（未开工）卡：总时长静止不做秒级更新；到点开工（queueStart ≤ now）→ 整页重渲染转正常倒计时
             if (card.getAttribute('data-queued') === '1') {
                 const qs = parseFloat(card.getAttribute('data-queue-start'));
                 if (!isNaN(qs) && now >= qs) queueRefresh = true;
                 return;
             }
-            const completionTs = parseFloat(card.getAttribute('data-completion'));
             if (isNaN(completionTs)) return;
             const remainingSec = Math.max(0, completionTs - now);
             const fmt = remainHtml(remainingSec);
@@ -880,9 +889,10 @@
             .filter(t => t.remaining > 0);
         // 24× 形态仅国服可用：国际服固定显示基础倍率图标（设置里残留的 24× 标记不采纳）
         const cn24 = calc.isCnAccount(data);
+        const hammerJam = !!settings.hammerJam;
         const is24 = cn24 && settings.builderBoostMode24 && settings.builderBoostMode24[data.tag];
-        const builderConsumable24 = cn24 && settings.builderConsumableMode24 && settings.builderConsumableMode24[data.tag];
-        const labConsumable24 = cn24 && settings.labConsumableMode24 && settings.labConsumableMode24[data.tag];
+        const builderConsumable24 = cn24 && hammerJam && settings.builderConsumableMode24 && settings.builderConsumableMode24[data.tag];
+        const labConsumable24 = cn24 && hammerJam && settings.labConsumableMode24 && settings.labConsumableMode24[data.tag];
         cats[0].timers = collectTimers([
             { key: 'builder_consumable', iconFile: builderConsumable24 ? 'builder_consumable24.webp' : 'builder_consumable.webp' },
             { key: 'builder_boost', iconFile: is24 ? 'builder_boost_24.webp' : 'builder_boost.webp' }
@@ -917,8 +927,10 @@
                 // 按排序落位：第 i 组紧挨第 i-1 组（insertBefore 对既有节点是移动，顺带纠正缓存恢复时的错位）
                 anchor.parentNode.insertBefore(timerEl, anchor.nextSibling);
                 anchor = timerEl;
-                // 三类倍率键且国服账号才挂 data-boost-key（可点切换 + cursor:pointer）；国际服锁死基础倍率
-                const switchable = cn24 && (t.key === 'builder_boost' || t.key === 'builder_consumable' || t.key === 'lab_consumable');
+                // 三类倍率键且国服账号才挂 data-boost-key（可点切换 + cursor:pointer）；
+                // 大餐/浓汤还要夯木节开启才可点（关闭时锁 2×/4×），国际服锁死基础倍率
+                const switchable = cn24 && (t.key === 'builder_boost'
+                    || ((t.key === 'builder_consumable' || t.key === 'lab_consumable') && settings.hammerJam));
                 if (switchable) timerEl.dataset.boostKey = t.key;
                 else delete timerEl.dataset.boostKey;
                 const h = Math.floor(t.remaining / 3600);
@@ -1240,6 +1252,11 @@
                 const data = accounts[state.currentAccount];
                 // 24× 形态仅国服可用：国际服账号不允许切换（正常渲染不给 data-boost-key，这里再兜底一次）
                 if (!calc.isCnAccount(data)) return;
+                // 大餐/浓汤：夯木节关闭时锁定基础倍率
+                if ((key === 'builder_consumable' || key === 'lab_consumable') && !settings.hammerJam) {
+                    if (CocTool.ui && CocTool.ui.showToast) CocTool.ui.showToast('请先开启夯木节');
+                    return;
+                }
                 if (!settings[field]) settings[field] = {};
                 settings[field][data.tag] = !settings[field][data.tag];
                 saveSettings();
