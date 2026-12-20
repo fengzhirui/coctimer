@@ -1,0 +1,158 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Build type (release requires signing secrets)"
+        required: false
+        default: "debug"
+        type: choice
+        options:
+          - debug
+          - release
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - ".gitignore"
+      - "functions/**"
+    tags:
+      - "v*"
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Capacitor APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare web assets into www/
+        run: npm run prepare:web
+
+      - name: Generate and sync Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Generate Android launcher icons
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 scripts/gen-android-icons.py
+
+      - name: Sync app version into build.gradle
+        id: meta
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+
+          pkg = json.loads(Path("package.json").read_text(encoding="utf-8"))
+          version_name = str(pkg.get("version", "1.0.0"))
+          run_number = int(os.environ.get("RUN_NUMBER", "1"))
+          gradle_path = Path("android/app/build.gradle")
+          text = gradle_path.read_text(encoding="utf-8")
+          text = re.sub(r'versionCode\s+\d+', f'versionCode {run_number}', text, count=1)
+          text = re.sub(r'versionName\s+"[^"]*"', f'versionName "{version_name}"', text, count=1)
+          gradle_path.write_text(text, encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version_name={version_name}\n")
+              out.write(f"version_code={run_number}\n")
+          print(f"Patched build.gradle: versionName={version_name}, versionCode={run_number}")
+          PY
+
+      - name: Check signing secrets
+        id: build_mode
+        env:
+          REQUESTED_TYPE: ${{ inputs.build_type || 'debug' }}
+          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          HAS_STORE_PWD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          HAS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          HAS_KEY_PWD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          if [ "$REQUESTED_TYPE" = "release" ] && [ "$HAS_KEYSTORE" = "true" ] && [ "$HAS_STORE_PWD" = "true" ] && [ "$HAS_ALIAS" = "true" ] && [ "$HAS_KEY_PWD" = "true" ]; then
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+          else
+            if [ "$REQUESTED_TYPE" = "release" ]; then
+              echo "::warning::Release signing secrets are incomplete; falling back to debug APK."
+            fi
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Debug APK
+        if: steps.build_mode.outputs.mode == 'debug'
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Build Signed Release APK
+        if: steps.build_mode.outputs.mode == 'release'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Stage APK artifact
+        id: artifact
+        env:
+          MODE: ${{ steps.build_mode.outputs.mode }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+        run: |
+          mkdir -p dist-apk
+          SRC="android/app/build/outputs/apk/${MODE}/app-${MODE}.apk"
+          OUT="dist-apk/coctimer-v${VERSION_NAME}-${MODE}.apk"
+          cp "$SRC" "$OUT"
+          echo "apk_name=coctimer-v${VERSION_NAME}-${MODE}" >> "$GITHUB_OUTPUT"
+          ls -lh "$OUT"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.artifact.outputs.apk_name }}
+          path: dist-apk/*.apk
+          retention-days: 30

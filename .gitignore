@@ -1,0 +1,12 @@
+# Capacitor / APK build outputs
+node_modules/
+www/
+android/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS / Editor
+.DS_Store
+Thumbs.db

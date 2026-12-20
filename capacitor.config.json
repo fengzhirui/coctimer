@@ -1,0 +1,13 @@
+{
+  "appId": "com.coctimer.webapp",
+  "appName": "部落小工具",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "backgroundColor": "#f8fafc",
+    "allowMixedContent": false
+  }
+}
